@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Administrasi Guru — SIM-GURU</title>
-    <!-- Google Fonts: Inter -->
+    <title>SIM-GURU — Sistem Administrasi Guru</title>
+    <!-- Google Fonts: Fredoka (Heading Cute) & Nunito (Isi Jelas & Friendly) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js CDN -->
@@ -21,176 +21,274 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['Nunito', 'sans-serif'],
+                        display: ['Fredoka', 'sans-serif'],
                     },
                     colors: {
-                        sage: {
-                            50: '#f3f7f4',
-                            100: '#e2ede5',
-                            200: '#c7dbcd',
-                            300: '#9fc1aa',
-                            400: '#72a082',
-                            500: '#518264',
-                            600: '#3f684f',
-                            700: '#345340',
-                            800: '#2b4335',
-                            900: '#24372c',
-                        },
-                        brandBlue: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            500: '#2563eb',
-                            600: '#1d4ed8',
-                            700: '#1e40af',
-                        },
-                        brandOrange: {
-                            50: '#fff7ed',
-                            100: '#ffedd5',
-                            200: '#fed7aa',
-                            300: '#fdba74',
-                            500: '#f97316',
-                            600: '#ea580c',
-                        }
+                        ink: '#1E1B2E',
+                        cream: '#FFFDF5',
+                        butter: '#FFE066',
+                        butterLight: '#FFF6CC',
+                        mint: '#A0E8AF',
+                        mintLight: '#DCFCE7',
+                        bubble: '#FF99C8',
+                        bubbleLight: '#FFE3F0',
+                        sky: '#90DBF4',
+                        skyLight: '#DEF4FC',
+                        lilac: '#D8BBFF',
+                        lilacLight: '#F3EBFF',
+                        peach: '#FFC8A2',
+                        peachLight: '#FFECE0',
+                        coral: '#FF8FA3',
+                        coralLight: '#FFE5EC'
                     }
                 }
             }
         }
     </script>
     <style>
-        body { font-family: 'Inter', sans-serif; }
-        .fade-in { animation: fadeIn 0.25s ease-out; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
+        /* Latar polka-dot pastel khas Neo-Brutalism yang fun & ringan */
+        body {
+            font-family: 'Nunito', sans-serif;
+            color: #1E1B2E;
+            background-color: #FFFDF5;
+            background-image: radial-gradient(rgba(30, 27, 46, 0.11) 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
         }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Utilitas Neo-Brutalism */
+        .nb-card {
+            background-color: #FFFFFF;
+            border: 3px solid #1E1B2E;
+            border-radius: 1.5rem;
+            box-shadow: 5px 5px 0px #1E1B2E;
+        }
+        .nb-card-sm {
+            border: 2.5px solid #1E1B2E;
+            border-radius: 1.25rem;
+            box-shadow: 4px 4px 0px #1E1B2E;
+        }
+        .nb-btn {
+            border: 2.5px solid #1E1B2E;
+            box-shadow: 3px 3px 0px #1E1B2E;
+            transition: transform 0.12s cubic-bezier(.34,1.56,.64,1), box-shadow 0.12s ease, background-color 0.15s ease;
+        }
+        .nb-btn:hover:not(:disabled) {
+            transform: translate(-1.5px, -1.5px);
+            box-shadow: 4.5px 4.5px 0px #1E1B2E;
+        }
+        .nb-btn:active:not(:disabled) {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #1E1B2E;
+        }
+        .nb-input {
+            border: 2.5px solid #1E1B2E;
+            box-shadow: 2.5px 2.5px 0px #1E1B2E;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+        }
+        .nb-input:focus {
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0px #1E1B2E;
+            background-color: #FFFFFF;
+            outline: none;
+        }
+        .nb-select-chip {
+            border: 2px solid #1E1B2E;
+            box-shadow: 2px 2px 0px #1E1B2E;
+            transition: transform 0.1s ease;
+        }
+        .nb-select-chip:focus {
+            transform: translate(-1px, -1px);
+            outline: none;
+        }
+        .nb-pill {
+            border: 2px solid #1E1B2E;
+            box-shadow: 2px 2px 0px #1E1B2E;
+        }
+
+        /* Animasi pop-in & mengambang yang cute */
+        .fade-in { animation: popIn 0.28s cubic-bezier(.22,1.25,.5,1); }
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .float-slow { animation: floatSlow 4.5s ease-in-out infinite; }
+        .float-delay { animation: floatSlow 5.2s ease-in-out 1.2s infinite; }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0) rotate(-6deg); }
+            50% { transform: translateY(-10px) rotate(4deg); }
+        }
+
+        /* Scrollbar chunky */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #FFF6CC; border-left: 2px solid #1E1B2E; }
+        ::-webkit-scrollbar-thumb { background: #FF99C8; border: 2px solid #1E1B2E; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #FFE066; }
+
+        @media (max-width: 640px) {
+            .nb-card { box-shadow: 4px 4px 0px #1E1B2E; }
+        }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+<body class="text-ink antialiased min-h-screen overflow-x-hidden">
 
     <!-- ==================== CONTAINER TOAST NOTIFICATION ==================== -->
-    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2.5 max-w-xs w-full pointer-events-none px-2 sm:px-0"></div>
 
     <!-- ==================== HALAMAN LOGIN ==================== -->
-    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-sage-100 via-sage-50 to-brandBlue-50">
-        <div class="w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden grid grid-cols-1 md:grid-cols-12 fade-in">
-            <!-- Panel Kiri: Branding Sage Green -->
-            <div class="md:col-span-5 bg-gradient-to-br from-sage-800 via-sage-700 to-sage-900 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden">
-                <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-white/5 pointer-events-none"></div>
-                <div class="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-brandOrange-500/15 pointer-events-none"></div>
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+        <!-- Stiker dekorasi mengambang -->
+        <div class="fixed top-8 left-6 sm:left-14 pointer-events-none float-slow hidden sm:block">
+            <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+                <path d="M32 4L39.5 24.5L60 32L39.5 39.5L32 60L24.5 39.5L4 32L24.5 24.5L32 4Z" fill="#FFE066" stroke="#1E1B2E" stroke-width="3.5" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <div class="fixed bottom-10 right-8 sm:right-16 pointer-events-none float-delay hidden sm:block">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="32" r="24" fill="#A0E8AF" stroke="#1E1B2E" stroke-width="3.5"/>
+                <circle cx="24" cy="27" r="3" fill="#1E1B2E"/>
+                <circle cx="40" cy="27" r="3" fill="#1E1B2E"/>
+                <path d="M22 38C25 44 39 44 42 38" stroke="#1E1B2E" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <div class="fixed top-16 right-10 pointer-events-none float-slow hidden md:block">
+            <div class="px-4 py-1.5 rounded-full bg-bubble border-[3px] border-ink shadow-[4px_4px_0px_#1E1B2E] font-display font-semibold text-xs rotate-6">
+                ✨ Hai, Bapak/Ibu Guru!
+            </div>
+        </div>
+        <div class="fixed bottom-14 left-12 pointer-events-none float-delay hidden md:block">
+            <div class="w-12 h-12 rounded-2xl bg-sky border-[3px] border-ink shadow-[4px_4px_0px_#1E1B2E] -rotate-12 flex items-center justify-center text-xl">
+                📚
+            </div>
+        </div>
+
+        <div class="w-full max-w-4xl bg-white rounded-[2rem] border-[3.5px] border-ink shadow-[8px_8px_0px_#1E1B2E] sm:shadow-[10px_10px_0px_#1E1B2E] overflow-hidden grid grid-cols-1 md:grid-cols-12 fade-in relative z-10">
+            <!-- Panel Kiri: Branding Pastel Butter -->
+            <div class="md:col-span-5 bg-butter p-7 sm:p-9 text-ink flex flex-col justify-between relative overflow-hidden border-b-[3.5px] md:border-b-0 md:border-r-[3.5px] border-ink">
+                <div class="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-bubble/40 border-[3px] border-ink/15 pointer-events-none"></div>
+                <div class="absolute -bottom-14 -left-10 w-40 h-40 rounded-full bg-sky/50 border-[3px] border-ink/15 pointer-events-none"></div>
 
                 <div class="relative z-10">
-                    <div class="inline-flex items-center gap-2.5 mb-8">
-                        <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/20 shadow-sm">
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    <div class="inline-flex items-center gap-3 mb-7">
+                        <div class="w-14 h-14 rounded-2xl bg-white border-[3px] border-ink shadow-[4px_4px_0px_#1E1B2E] flex items-center justify-center -rotate-3 shrink-0">
+                            <!-- Ikon maskot buku tersenyum -->
+                            <svg class="w-9 h-9" viewBox="0 0 40 40" fill="none">
+                                <rect x="6" y="7" width="28" height="26" rx="5" fill="#FF99C8" stroke="#1E1B2E" stroke-width="2.5"/>
+                                <path d="M12 7V33" stroke="#1E1B2E" stroke-width="2.5"/>
+                                <circle cx="20" cy="18" r="1.8" fill="#1E1B2E"/>
+                                <circle cx="28" cy="18" r="1.8" fill="#1E1B2E"/>
+                                <path d="M21 23C22.5 25 25.5 25 27 23" stroke="#1E1B2E" stroke-width="2.2" stroke-linecap="round"/>
                             </svg>
                         </div>
                         <div>
-                            <h1 class="text-xl font-extrabold tracking-tight leading-none">SIM-GURU</h1>
-                            <p class="text-[11px] text-sage-200 mt-1">Sistem Administrasi Guru</p>
+                            <h1 class="text-2xl font-bold tracking-tight leading-none">SIM-GURU</h1>
+                            <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-white border-2 border-ink text-[11px] font-extrabold">Administrasi Ceria</span>
                         </div>
                     </div>
 
-                    <h2 class="text-2xl font-bold leading-snug mb-3">Kelola Administrasi Sekolah Lebih Cepat &amp; Terpadu</h2>
-                    <p class="text-sm text-sage-100/90 leading-relaxed mb-6">
-                        Satu platform untuk menyusun Tujuan Pembelajaran &amp; Program Semester otomatis, rekap kehadiran, serta analisis nilai siswa.
+                    <h2 class="text-2xl sm:text-[26px] font-bold leading-snug mb-3">Kelola Sekolah Jadi Lebih Seru &amp; Rapi!</h2>
+                    <p class="text-sm font-semibold text-ink/80 leading-relaxed mb-6">
+                        Satu tempat menggemaskan untuk atur TP &amp; Program Semester otomatis, absensi bulanan, serta rekap nilai siswa.
                     </p>
 
-                    <div class="space-y-2.5 text-xs text-sage-100">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-brandOrange-500/90 text-white flex items-center justify-center shrink-0">✓</span>
-                            <span>Otomatisasi Promes dari Alokasi JP</span>
+                    <div class="space-y-2.5 text-xs font-extrabold">
+                        <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-mint border-2 border-ink shadow-[2.5px_2.5px_0px_#1E1B2E]">
+                            <span>⚡</span>
+                            <span>Promes Otomatis dari Alokasi JP</span>
                         </div>
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-brandBlue-500/90 text-white flex items-center justify-center shrink-0">✓</span>
-                            <span>Sinkronisasi Kehadiran &amp; Nilai Harian</span>
+                        <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-sky border-2 border-ink shadow-[2.5px_2.5px_0px_#1E1B2E]">
+                            <span>🎯</span>
+                            <span>Rekap Kehadiran &amp; Nilai Instan</span>
                         </div>
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-white/20 text-white flex items-center justify-center shrink-0">✓</span>
-                            <span>Multi-Role: Admin, Guru Mapel &amp; Wali Kelas</span>
+                        <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-lilac border-2 border-ink shadow-[2.5px_2.5px_0px_#1E1B2E]">
+                            <span>🌈</span>
+                            <span>Admin, Guru Mapel &amp; Wali Kelas</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="relative z-10 mt-8 pt-4 border-t border-white/10 text-[11px] text-sage-200/80">
-                    Terhubung dengan Firebase Authentication &amp; Cloud Firestore
+                <div class="relative z-10 mt-7 pt-3 border-t-[2.5px] border-dashed border-ink/30 text-[11px] font-bold text-ink/75 flex items-center gap-1.5">
+                    <span>☁️</span>
+                    <span>Terhubung aman ke Firebase &amp; Cloud Firestore</span>
                 </div>
             </div>
 
             <!-- Panel Kanan: Form Login -->
-            <div class="md:col-span-7 p-8 sm:p-10 flex flex-col justify-center">
+            <div class="md:col-span-7 p-7 sm:p-10 flex flex-col justify-center bg-cream">
                 <div class="mb-6">
-                    <h3 class="text-xl font-bold text-slate-800">Selamat Datang Kembali</h3>
-                    <p class="text-xs text-slate-500 mt-1">Silakan masuk menggunakan akun yang dibuat oleh Pimpinan/Admin.</p>
+                    <span class="inline-block px-3 py-1 rounded-full bg-bubbleLight border-2 border-ink text-[11px] font-extrabold mb-3 shadow-[2px_2px_0px_#1E1B2E] -rotate-1">
+                        👋 Halo! Siap mengajar hari ini?
+                    </span>
+                    <h3 class="text-2xl font-bold text-ink">Selamat Datang Kembali</h3>
+                    <p class="text-xs font-semibold text-ink/65 mt-1">Masuk pakai akun yang dibuat oleh Pimpinan / Admin ya.</p>
                 </div>
 
                 <form id="login-form" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Email Sekolah</label>
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1.5">📧 Email Sekolah</label>
                         <input id="login-email" type="email" placeholder="nama@sekolah.sch.id" required
-                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-brandBlue-500 focus:ring-2 focus:ring-brandBlue-100 outline-none transition">
+                            class="nb-input w-full px-4 py-3 rounded-2xl bg-white text-sm font-bold placeholder:text-slate-400">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Password</label>
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1.5">🔑 Password</label>
                         <input id="login-password" type="password" placeholder="Masukkan password" required
-                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-brandBlue-500 focus:ring-2 focus:ring-brandBlue-100 outline-none transition">
+                            class="nb-input w-full px-4 py-3 rounded-2xl bg-white text-sm font-bold placeholder:text-slate-400">
                     </div>
                     <button id="btn-login-submit" type="submit"
-                        class="w-full py-3 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-md shadow-brandBlue-500/20 transition">
-                        Masuk ke Aplikasi
+                        class="nb-btn w-full py-3.5 rounded-2xl bg-bubble hover:bg-[#ff7eb8] disabled:opacity-60 disabled:cursor-not-allowed text-ink font-display font-bold text-base tracking-wide">
+                        Masuk ke Aplikasi 🚀
                     </button>
                 </form>
 
-                <p id="login-error" class="hidden mt-4 px-4 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-medium"></p>
+                <p id="login-error" class="hidden mt-4 px-4 py-3 rounded-2xl bg-coralLight border-[2.5px] border-ink shadow-[3px_3px_0px_#1E1B2E] text-ink text-xs font-extrabold"></p>
             </div>
         </div>
     </div>
 
     <!-- ==================== LAYOUT UTAMA APLIKASI ==================== -->
-    <div id="app-shell" class="hidden min-h-screen flex bg-slate-50">
+    <div id="app-shell" class="hidden min-h-screen flex">
         <!-- Overlay Mobile Sidebar -->
-        <div id="sidebar-overlay" onclick="window.app.toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+        <div id="sidebar-overlay" onclick="window.app.toggleSidebar(false)" class="fixed inset-0 bg-ink/40 backdrop-blur-[1px] z-30 hidden lg:hidden"></div>
 
-        <!-- Sidebar -->
-        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-sage-800 text-white flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
+        <!-- Sidebar Pastel Lavender -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[270px] bg-lilacLight border-r-[3.5px] border-ink text-ink flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
             <!-- Brand -->
-            <div class="h-16 px-5 flex items-center justify-between border-b border-sage-700/80">
+            <div class="h-[72px] px-5 flex items-center justify-between border-b-[3px] border-ink bg-butter">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-sage-600 flex items-center justify-center font-extrabold text-sm border border-sage-500">
+                    <div class="w-10 h-10 rounded-xl bg-bubble border-[2.5px] border-ink shadow-[2.5px_2.5px_0px_#1E1B2E] flex items-center justify-center font-display font-bold text-sm -rotate-3">
                         SG
                     </div>
                     <div>
-                        <p class="font-bold text-sm leading-none tracking-tight">SIM-GURU</p>
-                        <p class="text-[10px] text-sage-200 mt-0.5">Administrasi Sekolah</p>
+                        <p class="font-display font-bold text-base leading-none tracking-tight">SIM-GURU</p>
+                        <p class="text-[10px] font-extrabold text-ink/70 mt-0.5">Sekolah Seru ✨</p>
                     </div>
                 </div>
-                <button onclick="window.app.toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-sage-700 text-sage-200">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                <button onclick="window.app.toggleSidebar(false)" class="lg:hidden p-1.5 rounded-xl bg-white border-2 border-ink shadow-[2px_2px_0px_#1E1B2E] text-ink">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
 
             <!-- Info User -->
-            <div class="p-3.5 mx-3 mt-4 rounded-2xl bg-sage-700/60 border border-sage-600/50 flex items-center gap-3">
-                <div id="sidebar-user-avatar" class="w-10 h-10 rounded-xl bg-sage-500 text-white font-bold text-sm flex items-center justify-center shrink-0 border border-white/15">
+            <div class="p-3.5 mx-3 mt-4 rounded-2xl bg-white border-[2.5px] border-ink shadow-[4px_4px_0px_#1E1B2E] flex items-center gap-3">
+                <div id="sidebar-user-avatar" class="w-11 h-11 rounded-xl bg-sky border-2 border-ink text-ink font-display font-bold text-sm flex items-center justify-center shrink-0">
                     SG
                 </div>
                 <div class="min-w-0">
-                    <p id="sidebar-user-name" class="font-semibold text-sm truncate">Nama Pengguna</p>
-                    <span id="sidebar-user-role" class="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-brandOrange-500 text-white text-[10px] font-bold uppercase tracking-wide">Role</span>
+                    <p id="sidebar-user-name" class="font-extrabold text-sm truncate">Nama Pengguna</p>
+                    <span id="sidebar-user-role" class="inline-block mt-1 px-2 py-0.5 rounded-full bg-butter border-[1.5px] border-ink text-ink text-[10px] font-extrabold uppercase tracking-wide">Role</span>
                 </div>
             </div>
 
             <!-- Navigasi Menu -->
-            <nav id="sidebar-nav" class="flex-1 p-3 space-y-1 overflow-y-auto mt-2"></nav>
+            <nav id="sidebar-nav" class="flex-1 p-3 space-y-2 overflow-y-auto mt-2"></nav>
 
             <!-- Tombol Logout -->
-            <div class="p-3 border-t border-sage-700/80">
-                <button onclick="window.app.logout()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-sage-200 hover:bg-red-500/20 hover:text-red-200 transition">
-                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+            <div class="p-3 border-t-[3px] border-ink bg-lilac/40">
+                <button onclick="window.app.logout()" class="nb-btn w-full flex items-center justify-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-coral hover:bg-[#ff758f] text-sm font-extrabold text-ink">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                     <span>Keluar</span>
                 </button>
             </div>
@@ -199,15 +297,15 @@
         <!-- Area Konten Utama -->
         <div class="flex-1 flex flex-col min-w-0">
             <!-- Topbar -->
-            <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20">
-                <div class="flex items-center gap-3">
-                    <button onclick="window.app.toggleSidebar(true)" class="lg:hidden p-2 rounded-xl hover:bg-slate-100 text-slate-600">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            <header class="h-[72px] bg-white border-b-[3.5px] border-ink px-4 sm:px-6 flex items-center justify-between gap-2 sticky top-0 z-20">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="window.app.toggleSidebar(true)" class="lg:hidden nb-btn p-2 rounded-xl bg-butter text-ink shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
                     </button>
-                    <h2 id="page-title" class="text-lg font-bold text-slate-800 truncate">Dashboard</h2>
+                    <h2 id="page-title" class="text-lg sm:text-xl font-bold text-ink truncate">Dashboard</h2>
                 </div>
-                <div class="flex items-center gap-2">
-                    <span id="today-badge" class="px-3 py-1.5 rounded-xl bg-sage-50 border border-sage-200 text-sage-700 text-xs font-semibold"></span>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span id="today-badge" class="nb-pill px-2.5 sm:px-3.5 py-1.5 rounded-full bg-mint text-ink text-[10px] sm:text-xs font-extrabold whitespace-nowrap"></span>
                 </div>
             </header>
 
@@ -217,15 +315,15 @@
     </div>
 
     <!-- ==================== MODAL GLOBAL ==================== -->
-    <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden fade-in">
-            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-                <h3 id="modal-title" class="font-bold text-slate-800">Judul Modal</h3>
-                <button onclick="window.app.closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+    <div id="modal-backdrop" class="fixed inset-0 bg-ink/45 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4">
+        <div class="bg-cream rounded-3xl border-[3.5px] border-ink shadow-[8px_8px_0px_#1E1B2E] w-full max-w-md overflow-hidden fade-in">
+            <div class="px-5 py-4 bg-butter border-b-[3px] border-ink flex items-center justify-between gap-3">
+                <h3 id="modal-title" class="font-display font-bold text-lg text-ink">Judul Modal</h3>
+                <button onclick="window.app.closeModal()" class="nb-btn p-1.5 rounded-xl bg-white hover:bg-coral text-ink shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
-            <div id="modal-body" class="p-5"></div>
+            <div id="modal-body" class="p-5 max-h-[80vh] overflow-y-auto"></div>
         </div>
     </div>
 
@@ -298,13 +396,14 @@
 
         function showToast(msg, type = 'success') {
             const colors = {
-                success: 'bg-sage-700 text-white border-sage-800',
-                info: 'bg-brandBlue-600 text-white border-brandBlue-700',
-                warning: 'bg-brandOrange-500 text-white border-brandOrange-600'
+                success: 'bg-mint text-ink',
+                info: 'bg-sky text-ink',
+                warning: 'bg-butter text-ink'
             };
+            const icons = { success: '✨', info: '💡', warning: '⚠️' };
             const el = document.createElement('div');
-            el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold fade-in ${colors[type] || colors.info}`;
-            el.textContent = msg;
+            el.className = `pointer-events-auto px-4 py-3 rounded-2xl border-[2.5px] border-ink shadow-[4px_4px_0px_#1E1B2E] text-xs font-extrabold flex items-center gap-2 fade-in ${colors[type] || colors.info}`;
+            el.textContent = `${icons[type] || '✨'} ${msg}`;
             document.getElementById('toast-container').appendChild(el);
             setTimeout(() => { el.remove(); }, 3000);
         }
@@ -325,10 +424,10 @@
 
         function confirmDialog(title, msg, onConfirm) {
             openModal(title, `
-                <p class="text-sm text-slate-600 mb-6">${msg}</p>
-                <div class="flex justify-end gap-2">
-                    <button onclick="window.app.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium">Batal</button>
-                    <button id="btn-confirm-yes" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">Ya, Lanjutkan</button>
+                <p class="text-sm font-bold text-ink/85 mb-6 leading-relaxed">${msg}</p>
+                <div class="flex justify-end gap-2.5">
+                    <button onclick="window.app.closeModal()" class="nb-btn px-4 py-2 rounded-xl bg-white text-ink text-sm font-extrabold">Batal</button>
+                    <button id="btn-confirm-yes" class="nb-btn px-4 py-2 rounded-xl bg-coral hover:bg-[#ff758f] text-ink text-sm font-extrabold">Ya, Lanjutkan</button>
                 </div>
             `);
             document.getElementById('btn-confirm-yes').onclick = () => {
@@ -428,13 +527,15 @@
         function renderSidebar() {
             const nav = document.getElementById('sidebar-nav');
             const items = MENUS[state.currentUser.role] || [];
-            nav.innerHTML = items.map(item => {
+            const activeColors = ['bg-butter', 'bg-bubble', 'bg-sky', 'bg-mint'];
+            nav.innerHTML = items.map((item, idx) => {
                 const active = state.activeMenu === item.id;
+                const activeBg = activeColors[idx % activeColors.length];
                 return `
                     <button onclick="window.app.navigate('${item.id}')"
-                        class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${active ? 'bg-brandBlue-600 text-white shadow-sm' : 'text-sage-100 hover:bg-sage-700/70'}">
-                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="${item.icon}"></path>
+                        class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-extrabold transition ${active ? `${activeBg} border-[2.5px] border-ink shadow-[3px_3px_0px_#1E1B2E] text-ink -translate-y-0.5` : 'border-[2.5px] border-transparent text-ink/80 hover:bg-white hover:border-ink hover:shadow-[2.5px_2.5px_0px_#1E1B2E]'}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="${item.icon}"></path>
                         </svg>
                         <span class="truncate">${item.label}</span>
                     </button>
@@ -475,6 +576,7 @@
             const ctx = document.getElementById(canvasId);
             if (!ctx) return;
             if (state.chartInstance) state.chartInstance.destroy();
+            const palette = ['#FF99C8', '#A0E8AF', '#90DBF4', '#FFE066', '#D8BBFF', '#FFC8A2'];
             state.chartInstance = new Chart(ctx, {
                 type: 'bar',
                 data: {
@@ -482,19 +584,46 @@
                     datasets: [{
                         label: labelText,
                         data: values,
-                        backgroundColor: 'rgba(37, 99, 235, 0.85)',
-                        hoverBackgroundColor: '#518264',
-                        borderRadius: 8,
-                        maxBarThickness: 42
+                        backgroundColor: labels.map((_, i) => palette[i % palette.length]),
+                        hoverBackgroundColor: '#FFE066',
+                        borderColor: '#1E1B2E',
+                        borderWidth: 2.5,
+                        borderRadius: { topLeft: 12, topRight: 12 },
+                        borderSkipped: 'bottom',
+                        maxBarThickness: 46
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1E1B2E',
+                            titleFont: { family: 'Fredoka', size: 13 },
+                            bodyFont: { family: 'Nunito', size: 12, weight: 'bold' },
+                            padding: 10,
+                            cornerRadius: 12
+                        }
+                    },
                     scales: {
-                        y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } },
-                        x: { grid: { display: false } }
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: 'rgba(30, 27, 46, 0.12)' },
+                            ticks: {
+                                color: '#1E1B2E',
+                                font: { family: 'Nunito', weight: 'bold' },
+                                callback: v => v + '%'
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                color: '#1E1B2E',
+                                font: { family: 'Fredoka', weight: '600' }
+                            }
+                        }
                     }
                 }
             });
@@ -512,113 +641,116 @@
 
             container.innerHTML = `
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div class="nb-card !bg-mint p-5 flex items-center justify-between gap-2">
                         <div>
-                            <p class="text-xs font-semibold text-slate-500 uppercase">Total Siswa</p>
-                            <p class="text-3xl font-extrabold text-slate-800 mt-1">${state.siswa.length}</p>
-                            <p class="text-xs text-sage-600 font-medium mt-1">Aktif semester ini</p>
+                            <p class="text-[11px] font-extrabold text-ink/75 uppercase tracking-wide">Total Siswa</p>
+                            <p class="font-display text-4xl font-bold text-ink mt-1 leading-none">${state.siswa.length}</p>
+                            <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-white border-2 border-ink text-[10px] font-extrabold">Aktif semester ini</span>
                         </div>
-                        <div class="w-12 h-12 rounded-2xl bg-sage-50 text-sage-700 border border-sage-100 flex items-center justify-center shrink-0">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        <div class="w-12 h-12 rounded-2xl bg-white border-[2.5px] border-ink shadow-[3px_3px_0px_#1E1B2E] flex items-center justify-center text-2xl shrink-0 -rotate-3">
+                            🎒
                         </div>
                     </div>
-                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div class="nb-card !bg-sky p-5 flex items-center justify-between gap-2">
                         <div>
-                            <p class="text-xs font-semibold text-slate-500 uppercase">Total Guru Mapel</p>
-                            <p class="text-3xl font-extrabold text-slate-800 mt-1">${totalGuruMapel}</p>
-                            <p class="text-xs text-brandBlue-600 font-medium mt-1">Guru mata pelajaran</p>
+                            <p class="text-[11px] font-extrabold text-ink/75 uppercase tracking-wide">Guru Mapel</p>
+                            <p class="font-display text-4xl font-bold text-ink mt-1 leading-none">${totalGuruMapel}</p>
+                            <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-white border-2 border-ink text-[10px] font-extrabold">Pengajar mapel</span>
                         </div>
-                        <div class="w-12 h-12 rounded-2xl bg-brandBlue-50 text-brandBlue-600 border border-brandBlue-100 flex items-center justify-center shrink-0">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        <div class="w-12 h-12 rounded-2xl bg-white border-[2.5px] border-ink shadow-[3px_3px_0px_#1E1B2E] flex items-center justify-center text-2xl shrink-0 rotate-3">
+                            👩‍🏫
                         </div>
                     </div>
-                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div class="nb-card !bg-lilac p-5 flex items-center justify-between gap-2">
                         <div>
-                            <p class="text-xs font-semibold text-slate-500 uppercase">Total Rombel</p>
-                            <p class="text-3xl font-extrabold text-slate-800 mt-1">${state.kelas.length}</p>
-                            <p class="text-xs text-slate-500 font-medium mt-1">Kelas terdaftar</p>
+                            <p class="text-[11px] font-extrabold text-ink/75 uppercase tracking-wide">Total Rombel</p>
+                            <p class="font-display text-4xl font-bold text-ink mt-1 leading-none">${state.kelas.length}</p>
+                            <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-white border-2 border-ink text-[10px] font-extrabold">Kelas terdaftar</span>
                         </div>
-                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center shrink-0">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                        <div class="w-12 h-12 rounded-2xl bg-white border-[2.5px] border-ink shadow-[3px_3px_0px_#1E1B2E] flex items-center justify-center text-2xl shrink-0 -rotate-2">
+                            🏫
                         </div>
                     </div>
-                    <div class="bg-brandOrange-50 rounded-2xl p-5 border border-brandOrange-200 shadow-sm flex items-center justify-between">
+                    <div class="nb-card !bg-butter p-5 flex items-center justify-between gap-2">
                         <div>
-                            <p class="text-xs font-semibold text-brandOrange-600 uppercase">Jadwal Hari Ini</p>
-                            <p class="text-3xl font-extrabold text-slate-800 mt-1">${jadwalHariIni.length}</p>
-                            <p class="text-xs text-brandOrange-600 font-semibold mt-1">${hariIni}</p>
+                            <p class="text-[11px] font-extrabold text-ink/75 uppercase tracking-wide">Jadwal Hari Ini</p>
+                            <p class="font-display text-4xl font-bold text-ink mt-1 leading-none">${jadwalHariIni.length}</p>
+                            <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-bubble border-2 border-ink text-[10px] font-extrabold">${hariIni}</span>
                         </div>
-                        <div class="w-12 h-12 rounded-2xl bg-brandOrange-500 text-white flex items-center justify-center shrink-0 shadow-sm">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <div class="w-12 h-12 rounded-2xl bg-white border-[2.5px] border-ink shadow-[3px_3px_0px_#1E1B2E] flex items-center justify-center text-2xl shrink-0 rotate-3">
+                            📅
                         </div>
                     </div>
                 </div>
 
                 <!-- Grafik Kehadiran Bulanan -->
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm mb-6">
-                    <h3 class="font-bold text-slate-800 mb-3">Grafik Persentase Kehadiran Siswa per Bulan</h3>
-                    <div class="h-60 relative"><canvas id="chart-admin-absen"></canvas></div>
+                <div class="nb-card p-5 mb-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h3 class="font-display font-bold text-lg text-ink">📊 Grafik Persentase Kehadiran Siswa per Bulan</h3>
+                        <span class="nb-pill px-3 py-1 rounded-full bg-bubbleLight text-[11px] font-extrabold">Ringkasan</span>
+                    </div>
+                    <div class="h-64 relative bg-cream rounded-2xl border-2 border-dashed border-ink/25 p-3"><canvas id="chart-admin-absen"></canvas></div>
                 </div>
 
                 <!-- Daftar Wali Kelas berdasarkan Kelas Perwalian -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
-                    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div class="nb-card overflow-hidden mb-6">
+                    <div class="px-5 py-4 bg-peachLight border-b-[3px] border-ink flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h3 class="font-bold text-slate-800">Daftar Wali Kelas per Kelas Perwalian</h3>
-                            <p class="text-xs text-slate-500">Pemetaan kelas dan wali kelas aktif</p>
+                            <h3 class="font-display font-bold text-lg text-ink">🧑‍🤝‍🧑 Daftar Wali Kelas per Kelas Perwalian</h3>
+                            <p class="text-xs font-bold text-ink/65">Pemetaan kelas dan wali kelas aktif</p>
                         </div>
-                        <button onclick="window.app.openKelasModal()" class="px-3 py-1.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold">+ Tambah Kelas</button>
+                        <button onclick="window.app.openKelasModal()" class="nb-btn px-4 py-2 rounded-xl bg-mint hover:bg-[#82e29a] text-ink text-xs font-extrabold">+ Tambah Kelas</button>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
-                                    <th class="px-6 py-3 font-semibold">Kelas Perwalian</th>
-                                    <th class="px-6 py-3 font-semibold">Nama Wali Kelas</th>
-                                    <th class="px-6 py-3 font-semibold">NIP</th>
+                                <tr class="bg-butterLight border-b-[2.5px] border-ink text-ink text-xs font-extrabold uppercase tracking-wider">
+                                    <th class="px-6 py-3">Kelas Perwalian</th>
+                                    <th class="px-6 py-3">Nama Wali Kelas</th>
+                                    <th class="px-6 py-3">NIP</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 text-sm">
+                            <tbody class="divide-y-2 divide-ink/10 text-sm font-bold">
                                 ${waliKelasList.length > 0 ? waliKelasList.map(w => `
-                                    <tr class="hover:bg-slate-50">
-                                        <td class="px-6 py-3"><span class="px-2.5 py-1 rounded-lg bg-brandOrange-50 text-brandOrange-600 font-semibold text-xs">Kelas ${w.namaKelas}</span></td>
-                                        <td class="px-6 py-3 font-semibold text-slate-800">${w.namaWali}</td>
-                                        <td class="px-6 py-3 font-mono text-xs text-slate-500">${w.nip}</td>
+                                    <tr class="hover:bg-butterLight/40 transition">
+                                        <td class="px-6 py-3"><span class="nb-pill inline-block px-2.5 py-0.5 rounded-full bg-peach text-ink text-xs font-extrabold">Kelas ${w.namaKelas}</span></td>
+                                        <td class="px-6 py-3 font-extrabold text-ink">${w.namaWali}</td>
+                                        <td class="px-6 py-3 font-mono text-xs text-ink/70">${w.nip}</td>
                                     </tr>
-                                `).join('') : `<tr><td colspan="3" class="px-6 py-8 text-center text-slate-400">Belum ada kelas terdaftar. Klik "+ Tambah Kelas" untuk menambahkan.</td></tr>`}
+                                `).join('') : `<tr><td colspan="3" class="px-6 py-8 text-center text-ink/55 font-bold">Belum ada kelas terdaftar. Klik "+ Tambah Kelas" untuk menambahkan. ✨</td></tr>`}
                             </tbody>
                         </table>
                     </div>
                 </div>
 
                 <!-- Guru Mengajar Hari Ini -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div class="nb-card overflow-hidden">
+                    <div class="px-5 py-4 bg-skyLight border-b-[3px] border-ink flex items-center justify-between gap-3">
                         <div>
-                            <h3 class="font-bold text-slate-800">Guru Mengajar Hari Ini (${hariIni})</h3>
-                            <p class="text-xs text-slate-500">Daftar jadwal aktif tiap kelas hari ini</p>
+                            <h3 class="font-display font-bold text-lg text-ink">🔔 Guru Mengajar Hari Ini (${hariIni})</h3>
+                            <p class="text-xs font-bold text-ink/65">Daftar jadwal aktif tiap kelas hari ini</p>
                         </div>
-                        <span class="px-2.5 py-1 rounded-full bg-brandOrange-50 text-brandOrange-600 border border-brandOrange-200 text-xs font-semibold">Live</span>
+                        <span class="nb-pill px-3 py-1 rounded-full bg-bubble text-ink text-[11px] font-extrabold animate-pulse">● LIVE</span>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
-                                    <th class="px-6 py-3 font-semibold">Kelas</th>
-                                    <th class="px-6 py-3 font-semibold">Jam</th>
-                                    <th class="px-6 py-3 font-semibold">Mata Pelajaran</th>
-                                    <th class="px-6 py-3 font-semibold">Guru Pengampu</th>
+                                <tr class="bg-cream border-b-[2.5px] border-ink text-ink text-xs font-extrabold uppercase tracking-wider">
+                                    <th class="px-6 py-3">Kelas</th>
+                                    <th class="px-6 py-3">Jam</th>
+                                    <th class="px-6 py-3">Mata Pelajaran</th>
+                                    <th class="px-6 py-3">Guru Pengampu</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 text-sm">
+                            <tbody class="divide-y-2 divide-ink/10 text-sm font-bold">
                                 ${jadwalHariIni.length > 0 ? jadwalHariIni.map(j => `
-                                    <tr class="hover:bg-slate-50">
-                                        <td class="px-6 py-3"><span class="px-2.5 py-1 rounded-lg bg-sage-50 text-sage-700 font-semibold text-xs">Kelas ${getNamaKelas(j.kelasId)}</span></td>
-                                        <td class="px-6 py-3 text-slate-600">Jam ${j.jamKe} (${j.jamMulai}–${j.jamSelesai})</td>
-                                        <td class="px-6 py-3 font-semibold text-slate-800">${j.mapel}</td>
-                                        <td class="px-6 py-3 text-slate-600">${getNamaGuru(j.guruId)}</td>
+                                    <tr class="hover:bg-skyLight/40 transition">
+                                        <td class="px-6 py-3"><span class="nb-pill inline-block px-2.5 py-0.5 rounded-full bg-mint text-ink text-xs font-extrabold">Kelas ${getNamaKelas(j.kelasId)}</span></td>
+                                        <td class="px-6 py-3 text-ink/75">Jam ${j.jamKe} (${j.jamMulai}–${j.jamSelesai})</td>
+                                        <td class="px-6 py-3 font-extrabold text-ink">${j.mapel}</td>
+                                        <td class="px-6 py-3 text-ink/80">${getNamaGuru(j.guruId)}</td>
                                     </tr>
-                                `).join('') : `<tr><td colspan="4" class="px-6 py-8 text-center text-slate-400">Tidak ada jadwal mengajar pada hari ${hariIni}.</td></tr>`}
+                                `).join('') : `<tr><td colspan="4" class="px-6 py-8 text-center text-ink/55 font-bold">Tidak ada jadwal mengajar pada hari ${hariIni}. 🌴</td></tr>`}
                             </tbody>
                         </table>
                     </div>
@@ -634,15 +766,15 @@
         }
 
         function openKelasModal() {
-            openModal('Tambah Kelas Baru', `
+            openModal('🏫 Tambah Kelas Baru', `
                 <form id="form-kelas" class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Nama Kelas</label>
-                        <input id="kl-nama" required placeholder="Contoh: 7A" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1.5">Nama Kelas</label>
+                        <input id="kl-nama" required placeholder="Contoh: 7A" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                     </div>
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" onclick="window.app.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">Batal</button>
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-brandBlue-600 text-white text-sm font-semibold">Simpan</button>
+                    <div class="flex justify-end gap-2.5 pt-2">
+                        <button type="button" onclick="window.app.closeModal()" class="nb-btn px-4 py-2 rounded-xl bg-white text-sm font-extrabold">Batal</button>
+                        <button type="submit" class="nb-btn px-4 py-2 rounded-xl bg-mint hover:bg-[#82e29a] text-ink text-sm font-extrabold">Simpan Kelas</button>
                     </div>
                 </form>
             `);
@@ -662,43 +794,43 @@
         // ==================== MODUL ADMIN 2: MANAJEMEN AKUN ====================
         function renderManajemenAkun(container) {
             container.innerHTML = `
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <div class="nb-card overflow-hidden">
+                    <div class="px-5 py-4 bg-lilacLight border-b-[3px] border-ink flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h3 class="font-bold text-slate-800">Manajemen Akun Guru &amp; Wali Kelas</h3>
-                            <p class="text-xs text-slate-500">Kelola akun login, NIP, password, role, dan mata pelajaran.</p>
+                            <h3 class="font-display font-bold text-lg text-ink">👥 Manajemen Akun Guru &amp; Wali Kelas</h3>
+                            <p class="text-xs font-bold text-ink/65">Kelola akun login, NIP, password, role, dan mata pelajaran.</p>
                         </div>
-                        <button onclick="window.app.openAkunModal()" class="px-4 py-2 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-700 text-white text-sm font-semibold">+ Tambah Akun</button>
+                        <button onclick="window.app.openAkunModal()" class="nb-btn px-4 py-2.5 rounded-xl bg-bubble hover:bg-[#ff7eb8] text-ink text-sm font-extrabold">+ Tambah Akun</button>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
-                                    <th class="px-6 py-3 font-semibold">NIP</th>
-                                    <th class="px-6 py-3 font-semibold">Nama</th>
-                                    <th class="px-6 py-3 font-semibold">Email</th>
-                                    <th class="px-6 py-3 font-semibold">Password</th>
-                                    <th class="px-6 py-3 font-semibold">Role</th>
-                                    <th class="px-6 py-3 font-semibold">Mapel / Kelas Wali</th>
-                                    <th class="px-6 py-3 font-semibold text-right">Aksi</th>
+                                <tr class="bg-butterLight border-b-[2.5px] border-ink text-ink text-xs font-extrabold uppercase tracking-wider">
+                                    <th class="px-5 py-3">NIP</th>
+                                    <th class="px-5 py-3">Nama</th>
+                                    <th class="px-5 py-3">Email</th>
+                                    <th class="px-5 py-3">Password</th>
+                                    <th class="px-5 py-3">Role</th>
+                                    <th class="px-5 py-3">Mapel / Kelas Wali</th>
+                                    <th class="px-5 py-3 text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 text-sm">
+                            <tbody class="divide-y-2 divide-ink/10 text-sm font-bold">
                                 ${state.users.length ? state.users.map(u => `
-                                    <tr class="hover:bg-slate-50">
-                                        <td class="px-6 py-3 font-mono text-xs text-slate-600">${u.nip || '-'}</td>
-                                        <td class="px-6 py-3 font-semibold text-slate-800">${u.nama}</td>
-                                        <td class="px-6 py-3 text-slate-500">${u.email}</td>
-                                        <td class="px-6 py-3 font-mono text-xs text-slate-700">${u.password || '-'}</td>
-                                        <td class="px-6 py-3">
-                                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${u.role === 'admin' ? 'bg-sage-50 text-sage-700' : u.role === 'guru' ? 'bg-brandBlue-50 text-brandBlue-700' : 'bg-brandOrange-50 text-brandOrange-600'}">${u.role === 'walikelas' ? 'Wali Kelas' : u.role === 'guru' ? 'Guru Mapel' : 'Admin'}</span>
+                                    <tr class="hover:bg-lilacLight/40 transition">
+                                        <td class="px-5 py-3 font-mono text-xs text-ink/75">${u.nip || '-'}</td>
+                                        <td class="px-5 py-3 font-extrabold text-ink">${u.nama}</td>
+                                        <td class="px-5 py-3 text-ink/70 text-xs">${u.email}</td>
+                                        <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-lg bg-cream border border-ink/30 font-mono text-xs">${u.password || '-'}</span></td>
+                                        <td class="px-5 py-3">
+                                            <span class="nb-pill inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${u.role === 'admin' ? 'bg-lilac' : u.role === 'guru' ? 'bg-sky' : 'bg-peach'}">${u.role === 'walikelas' ? 'Wali Kelas' : u.role === 'guru' ? 'Guru Mapel' : 'Admin'}</span>
                                         </td>
-                                        <td class="px-6 py-3 text-slate-600">${u.role === 'walikelas' ? 'Wali ' + getNamaKelas(u.kelasWali) : (u.mapel || '-')}</td>
-                                        <td class="px-6 py-3 text-right">
-                                            ${u.role !== 'admin' ? `<button onclick="window.app.deleteAkun('${u.id}')" class="text-xs font-semibold text-red-600 hover:bg-red-50 px-2.5 py-1 rounded-lg">Hapus</button>` : '<span class="text-xs text-slate-400">Utama</span>'}
+                                        <td class="px-5 py-3 text-ink/80">${u.role === 'walikelas' ? 'Wali ' + getNamaKelas(u.kelasWali) : (u.mapel || '-')}</td>
+                                        <td class="px-5 py-3 text-right">
+                                            ${u.role !== 'admin' ? `<button onclick="window.app.deleteAkun('${u.id}')" class="nb-btn text-xs font-extrabold bg-coralLight hover:bg-coral px-3 py-1 rounded-xl">Hapus</button>` : '<span class="text-xs font-extrabold text-ink/40">Utama</span>'}
                                         </td>
                                     </tr>
-                                `).join('') : `<tr><td colspan="7" class="px-6 py-8 text-center text-slate-400">Belum ada akun Guru atau Wali Kelas.</td></tr>`}
+                                `).join('') : `<tr><td colspan="7" class="px-6 py-8 text-center text-ink/55 font-bold">Belum ada akun Guru atau Wali Kelas.</td></tr>`}
                             </tbody>
                         </table>
                     </div>
@@ -713,55 +845,57 @@
             if (!roleEl || !mapelEl || !kelasWrap) return;
             const isWali = roleEl.value === 'walikelas';
             mapelEl.disabled = isWali;
-            mapelEl.classList.toggle('bg-slate-100', isWali);
+            mapelEl.classList.toggle('bg-slate-200', isWali);
+            mapelEl.classList.toggle('opacity-60', isWali);
             mapelEl.classList.toggle('cursor-not-allowed', isWali);
+            mapelEl.classList.toggle('bg-white', !isWali);
             if (isWali) mapelEl.value = '';
             kelasWrap.classList.toggle('hidden', !isWali);
         }
 
         function openAkunModal() {
-            openModal('Tambah Akun Baru', `
+            openModal('👤 Tambah Akun Baru', `
                 <form id="form-akun" class="space-y-3.5">
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">NIP</label>
-                        <input id="ak-nip" placeholder="Contoh: 198501012010011001" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">NIP</label>
+                        <input id="ak-nip" placeholder="Contoh: 198501012010011001" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap</label>
-                        <input id="ak-nama" required placeholder="Contoh: Budi Santoso, S.Pd" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Nama Lengkap</label>
+                        <input id="ak-nama" required placeholder="Contoh: Budi Santoso, S.Pd" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
-                            <input id="ak-email" type="email" required placeholder="guru@sekolah.sch.id" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                            <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Email</label>
+                            <input id="ak-email" type="email" required placeholder="guru@sekolah.sch.id" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
-                            <input id="ak-password" type="text" required minlength="6" placeholder="Min. 6 karakter" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                            <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Password</label>
+                            <input id="ak-password" type="text" required minlength="6" placeholder="Min. 6 karakter" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                         </div>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Role</label>
-                        <select id="ak-role" onchange="window.app.toggleRoleFields()" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Role</label>
+                        <select id="ak-role" onchange="window.app.toggleRoleFields()" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                             <option value="guru">Guru Mapel</option>
                             <option value="walikelas">Wali Kelas</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Mata Pelajaran</label>
-                        <input id="ak-mapel" placeholder="Pisahkan koma jika >1 mapel" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Mata Pelajaran</label>
+                        <input id="ak-mapel" placeholder="Pisahkan koma jika >1 mapel" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                     </div>
                     <div id="ak-kelas-wrap" class="hidden">
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Kelas Perwalian</label>
-                        <select id="ak-kelas-wali" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Kelas Perwalian</label>
+                        <select id="ak-kelas-wali" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                             <option value="">-- Pilih Kelas --</option>
                             ${state.kelas.map(k => `<option value="${k.id}">Kelas ${k.namaKelas}</option>`).join('')}
                         </select>
                     </div>
-                    <p id="ak-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2 font-medium"></p>
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" onclick="window.app.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">Batal</button>
-                        <button id="btn-simpan-akun" type="submit" class="px-4 py-2 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-700 disabled:opacity-60 text-white text-sm font-semibold">Simpan Akun</button>
+                    <p id="ak-error" class="hidden text-xs font-extrabold text-ink bg-coralLight border-2 border-ink shadow-[2px_2px_0px_#1E1B2E] rounded-xl px-3 py-2"></p>
+                    <div class="flex justify-end gap-2.5 pt-2">
+                        <button type="button" onclick="window.app.closeModal()" class="nb-btn px-4 py-2 rounded-xl bg-white text-sm font-extrabold">Batal</button>
+                        <button id="btn-simpan-akun" type="submit" class="nb-btn px-4 py-2 rounded-xl bg-bubble hover:bg-[#ff7eb8] disabled:opacity-60 text-ink text-sm font-extrabold">Simpan Akun</button>
                     </div>
                 </form>
             `);
@@ -830,52 +964,52 @@
             const filtered = state.jadwal.filter(j => (!kelasId || j.kelasId === kelasId) && (!hari || j.hari === hari));
 
             container.innerHTML = `
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div class="nb-card !bg-butterLight p-5 mb-5 flex flex-wrap items-end justify-between gap-3">
                     <div class="flex flex-wrap gap-3">
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Kelas</label>
-                            <select onchange="window.app.setJadwalFilter('kelas', this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium">
+                            <label class="block text-[11px] font-extrabold text-ink uppercase mb-1">Kelas</label>
+                            <select onchange="window.app.setJadwalFilter('kelas', this.value)" class="nb-input px-3.5 py-2 rounded-xl bg-white text-sm font-bold">
                                 <option value="">Semua Kelas</option>
                                 ${state.kelas.map(k => `<option value="${k.id}" ${kelasId === k.id ? 'selected' : ''}>Kelas ${k.namaKelas}</option>`).join('')}
                             </select>
                         </div>
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Hari</label>
-                            <select onchange="window.app.setJadwalFilter('hari', this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium">
+                            <label class="block text-[11px] font-extrabold text-ink uppercase mb-1">Hari</label>
+                            <select onchange="window.app.setJadwalFilter('hari', this.value)" class="nb-input px-3.5 py-2 rounded-xl bg-white text-sm font-bold">
                                 <option value="">Semua Hari</option>
                                 ${HARI_LIST.map(h => `<option value="${h}" ${hari === h ? 'selected' : ''}>${h}</option>`).join('')}
                             </select>
                         </div>
                     </div>
-                    <button onclick="window.app.openJadwalModal()" class="px-4 py-2 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-700 text-white text-sm font-semibold">+ Tambah Jadwal</button>
+                    <button onclick="window.app.openJadwalModal()" class="nb-btn px-4 py-2.5 rounded-xl bg-bubble hover:bg-[#ff7eb8] text-ink text-sm font-extrabold">+ Tambah Jadwal</button>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="nb-card overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
-                                    <th class="px-6 py-3 font-semibold">Hari</th>
-                                    <th class="px-6 py-3 font-semibold">Jam</th>
-                                    <th class="px-6 py-3 font-semibold">Kelas</th>
-                                    <th class="px-6 py-3 font-semibold">Mata Pelajaran</th>
-                                    <th class="px-6 py-3 font-semibold">Guru Pengampu</th>
-                                    <th class="px-6 py-3 font-semibold text-right">Aksi</th>
+                                <tr class="bg-skyLight border-b-[2.5px] border-ink text-ink text-xs font-extrabold uppercase tracking-wider">
+                                    <th class="px-6 py-3">Hari</th>
+                                    <th class="px-6 py-3">Jam</th>
+                                    <th class="px-6 py-3">Kelas</th>
+                                    <th class="px-6 py-3">Mata Pelajaran</th>
+                                    <th class="px-6 py-3">Guru Pengampu</th>
+                                    <th class="px-6 py-3 text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 text-sm">
+                            <tbody class="divide-y-2 divide-ink/10 text-sm font-bold">
                                 ${filtered.length ? filtered.map(j => `
-                                    <tr class="hover:bg-slate-50">
-                                        <td class="px-6 py-3 font-medium text-slate-700">${j.hari}</td>
-                                        <td class="px-6 py-3 text-slate-600">Jam ${j.jamKe} (${j.jamMulai}–${j.jamSelesai})</td>
-                                        <td class="px-6 py-3"><span class="px-2.5 py-1 rounded-lg bg-sage-50 text-sage-700 font-semibold text-xs">Kelas ${getNamaKelas(j.kelasId)}</span></td>
-                                        <td class="px-6 py-3 font-semibold text-slate-800">${j.mapel}</td>
-                                        <td class="px-6 py-3 text-slate-600">${getNamaGuru(j.guruId)}</td>
+                                    <tr class="hover:bg-skyLight/40 transition">
+                                        <td class="px-6 py-3"><span class="nb-pill inline-block px-2.5 py-0.5 rounded-full bg-butter text-xs font-extrabold">${j.hari}</span></td>
+                                        <td class="px-6 py-3 text-ink/75">Jam ${j.jamKe} (${j.jamMulai}–${j.jamSelesai})</td>
+                                        <td class="px-6 py-3"><span class="nb-pill inline-block px-2.5 py-0.5 rounded-full bg-mint text-ink text-xs font-extrabold">Kelas ${getNamaKelas(j.kelasId)}</span></td>
+                                        <td class="px-6 py-3 font-extrabold text-ink">${j.mapel}</td>
+                                        <td class="px-6 py-3 text-ink/80">${getNamaGuru(j.guruId)}</td>
                                         <td class="px-6 py-3 text-right">
-                                            <button onclick="window.app.deleteJadwal('${j.id}')" class="text-xs font-semibold text-red-600 hover:bg-red-50 px-2.5 py-1 rounded-lg">Hapus</button>
+                                            <button onclick="window.app.deleteJadwal('${j.id}')" class="nb-btn text-xs font-extrabold bg-coralLight hover:bg-coral px-3 py-1 rounded-xl">Hapus</button>
                                         </td>
                                     </tr>
-                                `).join('') : `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400">Belum ada jadwal pelajaran sesuai filter.</td></tr>`}
+                                `).join('') : `<tr><td colspan="6" class="px-6 py-8 text-center text-ink/55 font-bold">Belum ada jadwal pelajaran sesuai filter.</td></tr>`}
                             </tbody>
                         </table>
                     </div>
@@ -904,52 +1038,52 @@
 
         function openJadwalModal() {
             const guruList = state.users.filter(u => u.role === 'guru');
-            openModal('Tambah Jadwal Pelajaran', `
+            openModal('📅 Tambah Jadwal Pelajaran', `
                 <form id="form-jadwal" class="space-y-3.5">
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Guru Pengampu</label>
-                        <select id="jd-guru" required onchange="window.app.updateMapelByGuru()" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Guru Pengampu</label>
+                        <select id="jd-guru" required onchange="window.app.updateMapelByGuru()" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                             <option value="">-- Pilih Guru --</option>
                             ${guruList.map(g => `<option value="${g.id}">${g.nama}</option>`).join('')}
                         </select>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Mata Pelajaran</label>
-                        <select id="jd-mapel" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Mata Pelajaran</label>
+                        <select id="jd-mapel" required class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                             <option value="">-- Pilih Guru terlebih dahulu --</option>
                         </select>
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Kelas</label>
-                            <select id="jd-kelas" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                            <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Kelas</label>
+                            <select id="jd-kelas" required class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                                 ${state.kelas.length ? state.kelas.map(k => `<option value="${k.id}">Kelas ${k.namaKelas}</option>`).join('') : `<option value="">-- Belum ada kelas --</option>`}
                             </select>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Hari</label>
-                            <select id="jd-hari" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                            <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Hari</label>
+                            <select id="jd-hari" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                                 ${HARI_LIST.map(h => `<option value="${h}" ${state.filterJadwalHari === h ? 'selected' : ''}>${h}</option>`).join('')}
                             </select>
                         </div>
                     </div>
-                    <div class="grid grid-cols-3 gap-3">
+                    <div class="grid grid-cols-3 gap-2.5">
                         <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Jam Ke</label>
-                            <input id="jd-jamke" type="number" min="1" required value="1" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                            <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Jam Ke</label>
+                            <input id="jd-jamke" type="number" min="1" required value="1" class="nb-input w-full px-3 py-2.5 rounded-xl bg-white text-sm font-bold">
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Mulai</label>
-                            <input id="jd-mulai" type="time" required value="07:30" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                            <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Mulai</label>
+                            <input id="jd-mulai" type="time" required value="07:30" class="nb-input w-full px-2.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Selesai</label>
-                            <input id="jd-selesai" type="time" required value="08:50" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                            <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Selesai</label>
+                            <input id="jd-selesai" type="time" required value="08:50" class="nb-input w-full px-2.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                         </div>
                     </div>
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" onclick="window.app.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">Batal</button>
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-brandBlue-600 text-white text-sm font-semibold">Simpan</button>
+                    <div class="flex justify-end gap-2.5 pt-2">
+                        <button type="button" onclick="window.app.closeModal()" class="nb-btn px-4 py-2 rounded-xl bg-white text-sm font-extrabold">Batal</button>
+                        <button type="submit" class="nb-btn px-4 py-2 rounded-xl bg-mint hover:bg-[#82e29a] text-ink text-sm font-extrabold">Simpan Jadwal</button>
                     </div>
                 </form>
             `);
@@ -996,63 +1130,63 @@
             });
 
             container.innerHTML = `
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div class="nb-card !bg-peachLight p-5 mb-5 flex flex-wrap items-end justify-between gap-3">
                     <div class="flex flex-wrap gap-3">
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Cari Siswa / NISN</label>
+                            <label class="block text-[11px] font-extrabold text-ink uppercase mb-1">🔍 Cari Siswa / NISN</label>
                             <input type="text" value="${state.searchSiswa}" oninput="window.app.setSiswaSearch(this.value)" placeholder="Ketik nama atau NISN..."
-                                class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:bg-white focus:border-brandBlue-500">
+                                class="nb-input px-3.5 py-2 rounded-xl bg-white text-sm font-bold placeholder:text-slate-400">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Filter Kelas</label>
-                            <select onchange="window.app.setSiswaKelas(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium">
+                            <label class="block text-[11px] font-extrabold text-ink uppercase mb-1">Filter Kelas</label>
+                            <select onchange="window.app.setSiswaKelas(this.value)" class="nb-input px-3.5 py-2 rounded-xl bg-white text-sm font-bold">
                                 <option value="semua" ${kelasFilter === 'semua' ? 'selected' : ''}>Semua Kelas</option>
                                 ${state.kelas.map(k => `<option value="${k.id}" ${kelasFilter === k.id ? 'selected' : ''}>Kelas ${k.namaKelas}</option>`).join('')}
                             </select>
                         </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="window.app.downloadTemplateSiswa()" class="px-3.5 py-2 rounded-xl border border-sage-300 bg-sage-50 hover:bg-sage-100 text-sage-700 text-xs font-semibold">Template Excel</button>
-                        <label class="px-3.5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold cursor-pointer">
-                            Upload Excel
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button onclick="window.app.downloadTemplateSiswa()" class="nb-btn px-3.5 py-2 rounded-xl bg-butter hover:bg-[#ffd633] text-ink text-xs font-extrabold">📄 Template Excel</button>
+                        <label class="nb-btn px-3.5 py-2 rounded-xl bg-mint hover:bg-[#82e29a] text-ink text-xs font-extrabold cursor-pointer">
+                            ⬆️ Upload Excel
                             <input type="file" accept=".xlsx,.xls,.csv" onchange="window.app.handleUploadSiswa(event)" class="hidden">
                         </label>
-                        <button onclick="window.app.openSiswaModal()" class="px-4 py-2 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-700 text-white text-xs font-semibold">+ Tambah Siswa</button>
+                        <button onclick="window.app.openSiswaModal()" class="nb-btn px-4 py-2 rounded-xl bg-bubble hover:bg-[#ff7eb8] text-ink text-xs font-extrabold">+ Tambah Siswa</button>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-                        <h3 class="font-bold text-slate-800">Daftar Data Siswa</h3>
-                        <span class="text-xs font-semibold text-slate-500">${filtered.length} siswa</span>
+                <div class="nb-card overflow-hidden">
+                    <div class="px-5 py-4 bg-white border-b-[3px] border-ink flex items-center justify-between gap-2">
+                        <h3 class="font-display font-bold text-lg text-ink">🎒 Daftar Data Siswa</h3>
+                        <span class="nb-pill px-3 py-1 rounded-full bg-butter text-xs font-extrabold">${filtered.length} siswa</span>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
-                                    <th class="px-5 py-3 font-semibold w-14">No</th>
-                                    <th class="px-5 py-3 font-semibold">NISN</th>
-                                    <th class="px-5 py-3 font-semibold">Nama Lengkap</th>
-                                    <th class="px-5 py-3 font-semibold text-center">L/P</th>
-                                    <th class="px-5 py-3 font-semibold">Kelas</th>
-                                    <th class="px-5 py-3 font-semibold text-right">Aksi</th>
+                                <tr class="bg-lilacLight border-b-[2.5px] border-ink text-ink text-xs font-extrabold uppercase tracking-wider">
+                                    <th class="px-5 py-3 w-14">No</th>
+                                    <th class="px-5 py-3">NISN</th>
+                                    <th class="px-5 py-3">Nama Lengkap</th>
+                                    <th class="px-5 py-3 text-center">L/P</th>
+                                    <th class="px-5 py-3">Kelas</th>
+                                    <th class="px-5 py-3 text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 text-sm">
+                            <tbody class="divide-y-2 divide-ink/10 text-sm font-bold">
                                 ${filtered.length ? filtered.map((s, idx) => `
-                                    <tr class="hover:bg-slate-50">
-                                        <td class="px-5 py-3 text-slate-500">${idx + 1}</td>
-                                        <td class="px-5 py-3 font-mono text-xs text-slate-600">${s.nisn || '-'}</td>
-                                        <td class="px-5 py-3 font-semibold text-slate-800">${s.nama}</td>
+                                    <tr class="hover:bg-butterLight/40 transition">
+                                        <td class="px-5 py-3 text-ink/70">${idx + 1}</td>
+                                        <td class="px-5 py-3 font-mono text-xs text-ink/75">${s.nisn || '-'}</td>
+                                        <td class="px-5 py-3 font-extrabold text-ink">${s.nama}</td>
                                         <td class="px-5 py-3 text-center">
-                                            <span class="px-2 py-0.5 rounded-md text-xs font-semibold ${s.jenisKelamin === 'P' ? 'bg-pink-50 text-pink-600' : 'bg-brandBlue-50 text-brandBlue-700'}">${s.jenisKelamin}</span>
+                                            <span class="nb-pill inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold ${s.jenisKelamin === 'P' ? 'bg-bubbleLight' : 'bg-skyLight'}">${s.jenisKelamin}</span>
                                         </td>
-                                        <td class="px-5 py-3"><span class="px-2.5 py-1 rounded-lg bg-sage-50 text-sage-700 font-semibold text-xs">Kelas ${getNamaKelas(s.kelasId)}</span></td>
+                                        <td class="px-5 py-3"><span class="nb-pill inline-block px-2.5 py-0.5 rounded-full bg-mint text-ink text-xs font-extrabold">Kelas ${getNamaKelas(s.kelasId)}</span></td>
                                         <td class="px-5 py-3 text-right">
-                                            <button onclick="window.app.deleteSiswa('${s.id}')" class="text-xs font-semibold text-red-600 hover:bg-red-50 px-2.5 py-1 rounded-lg">Hapus</button>
+                                            <button onclick="window.app.deleteSiswa('${s.id}')" class="nb-btn text-xs font-extrabold bg-coralLight hover:bg-coral px-3 py-1 rounded-xl">Hapus</button>
                                         </td>
                                     </tr>
-                                `).join('') : `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400">Belum ada data siswa. Tambahkan manual atau gunakan fitur Upload Excel.</td></tr>`}
+                                `).join('') : `<tr><td colspan="6" class="px-6 py-8 text-center text-ink/55 font-bold">Belum ada data siswa. Tambahkan manual atau gunakan fitur Upload Excel. ✨</td></tr>`}
                             </tbody>
                         </table>
                     </div>
@@ -1071,35 +1205,35 @@
         }
 
         function openSiswaModal() {
-            openModal('Tambah Data Siswa', `
+            openModal('🎒 Tambah Data Siswa', `
                 <form id="form-siswa" class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">NISN</label>
-                        <input id="sw-nisn" required placeholder="Contoh: 0091234567" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">NISN</label>
+                        <input id="sw-nisn" required placeholder="Contoh: 0091234567" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap</label>
-                        <input id="sw-nama" required placeholder="Contoh: Ahmad Fauzan" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Nama Lengkap</label>
+                        <input id="sw-nama" required placeholder="Contoh: Ahmad Fauzan" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Jenis Kelamin</label>
-                            <select id="sw-jk" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                            <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Jenis Kelamin</label>
+                            <select id="sw-jk" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                                 <option value="L">Laki-laki (L)</option>
                                 <option value="P">Perempuan (P)</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Kelas / Rombel</label>
-                            <input id="sw-kelas" list="daftar-kelas-siswa" required placeholder="Ketik atau pilih kelas (7A)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                            <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Kelas / Rombel</label>
+                            <input id="sw-kelas" list="daftar-kelas-siswa" required placeholder="Ketik / pilih (7A)" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                             <datalist id="daftar-kelas-siswa">
                                 ${state.kelas.map(k => `<option value="${k.namaKelas}">`).join('')}
                             </datalist>
                         </div>
                     </div>
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" onclick="window.app.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">Batal</button>
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-brandBlue-600 text-white text-sm font-semibold">Simpan</button>
+                    <div class="flex justify-end gap-2.5 pt-2">
+                        <button type="button" onclick="window.app.closeModal()" class="nb-btn px-4 py-2 rounded-xl bg-white text-sm font-extrabold">Batal</button>
+                        <button type="submit" class="nb-btn px-4 py-2 rounded-xl bg-mint hover:bg-[#82e29a] text-ink text-sm font-extrabold">Simpan Siswa</button>
                     </div>
                 </form>
             `);
@@ -1266,41 +1400,50 @@
 
             container.innerHTML = `
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-                        <p class="text-xs font-semibold text-slate-500 uppercase">Kelas Diampu</p>
-                        <p class="text-3xl font-extrabold text-slate-800 mt-1">${kelasDiampu.length}</p>
-                        <p class="text-xs text-sage-600 font-medium mt-1">${state.currentUser.mapel || 'Guru Mapel'}</p>
+                    <div class="nb-card !bg-mint p-5 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-[11px] font-extrabold text-ink/75 uppercase">Kelas Diampu</p>
+                            <p class="font-display text-4xl font-bold text-ink mt-1 leading-none">${kelasDiampu.length}</p>
+                            <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-white border-2 border-ink text-[10px] font-extrabold">${state.currentUser.mapel || 'Guru Mapel'}</span>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-white border-[2.5px] border-ink shadow-[3px_3px_0px_#1E1B2E] flex items-center justify-center text-2xl shrink-0">🏫</div>
                     </div>
-                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-                        <p class="text-xs font-semibold text-slate-500 uppercase">Tujuan Pembelajaran</p>
-                        <p class="text-3xl font-extrabold text-slate-800 mt-1">${tpGuru.length}</p>
-                        <p class="text-xs text-brandBlue-600 font-medium mt-1">TP terdaftar</p>
+                    <div class="nb-card !bg-sky p-5 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-[11px] font-extrabold text-ink/75 uppercase">Tujuan Pembelajaran</p>
+                            <p class="font-display text-4xl font-bold text-ink mt-1 leading-none">${tpGuru.length}</p>
+                            <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-white border-2 border-ink text-[10px] font-extrabold">TP terdaftar</span>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-white border-[2.5px] border-ink shadow-[3px_3px_0px_#1E1B2E] flex items-center justify-center text-2xl shrink-0">🎯</div>
                     </div>
-                    <div class="bg-brandOrange-50 rounded-2xl p-5 border border-brandOrange-200 shadow-sm">
-                        <p class="text-xs font-semibold text-brandOrange-600 uppercase">Tugas Harian</p>
-                        <p class="text-3xl font-extrabold text-slate-800 mt-1">${tugasGuru.length}</p>
-                        <p class="text-xs text-brandOrange-600 font-medium mt-1">Total penilaian harian</p>
+                    <div class="nb-card !bg-peach p-5 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-[11px] font-extrabold text-ink/75 uppercase">Tugas Harian</p>
+                            <p class="font-display text-4xl font-bold text-ink mt-1 leading-none">${tugasGuru.length}</p>
+                            <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-white border-2 border-ink text-[10px] font-extrabold">Total penilaian</span>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-white border-[2.5px] border-ink shadow-[3px_3px_0px_#1E1B2E] flex items-center justify-center text-2xl shrink-0">📝</div>
                     </div>
                 </div>
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="px-5 py-4 border-b border-slate-100 font-bold text-slate-800">Jadwal Mengajar Hari Ini (${hariIni})</div>
+                <div class="nb-card overflow-hidden">
+                    <div class="px-5 py-4 bg-butterLight border-b-[3px] border-ink font-display font-bold text-lg text-ink">📅 Jadwal Mengajar Hari Ini (${hariIni})</div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
-                                    <th class="px-6 py-3 font-semibold">Kelas</th>
-                                    <th class="px-6 py-3 font-semibold">Jam Ke</th>
-                                    <th class="px-6 py-3 font-semibold">Mata Pelajaran</th>
+                                <tr class="bg-cream border-b-[2.5px] border-ink text-ink text-xs font-extrabold uppercase tracking-wider">
+                                    <th class="px-6 py-3">Kelas</th>
+                                    <th class="px-6 py-3">Jam Ke</th>
+                                    <th class="px-6 py-3">Mata Pelajaran</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 text-sm">
+                            <tbody class="divide-y-2 divide-ink/10 text-sm font-bold">
                                 ${jadwalHariIni.length ? jadwalHariIni.map(j => `
-                                    <tr class="hover:bg-slate-50">
-                                        <td class="px-6 py-3"><span class="px-2.5 py-1 rounded-lg bg-sage-50 text-sage-700 font-semibold text-xs">Kelas ${getNamaKelas(j.kelasId)}</span></td>
-                                        <td class="px-6 py-3 text-slate-600">Jam ${j.jamKe} (${j.jamMulai}–${j.jamSelesai})</td>
-                                        <td class="px-6 py-3 font-semibold text-slate-800">${j.mapel}</td>
+                                    <tr class="hover:bg-butterLight/40 transition">
+                                        <td class="px-6 py-3"><span class="nb-pill inline-block px-2.5 py-0.5 rounded-full bg-mint text-ink text-xs font-extrabold">Kelas ${getNamaKelas(j.kelasId)}</span></td>
+                                        <td class="px-6 py-3 text-ink/75">Jam ${j.jamKe} (${j.jamMulai}–${j.jamSelesai})</td>
+                                        <td class="px-6 py-3 font-extrabold text-ink">${j.mapel}</td>
                                     </tr>
-                                `).join('') : `<tr><td colspan="3" class="px-6 py-8 text-center text-slate-400">Tidak ada jadwal mengajar hari ini.</td></tr>`}
+                                `).join('') : `<tr><td colspan="3" class="px-6 py-8 text-center text-ink/55 font-bold">Tidak ada jadwal mengajar hari ini. ☕</td></tr>`}
                             </tbody>
                         </table>
                     </div>
@@ -1340,79 +1483,81 @@
             const maxMinggu = Math.max(totalMinggu, currentWeek - (sisaDiMinggu === state.jpPerMinggu ? 1 : 0), 4);
 
             container.innerHTML = `
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div class="nb-card !bg-skyLight p-5 mb-5 flex flex-wrap items-end justify-between gap-3">
                     <div class="flex flex-wrap gap-3">
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Kelas</label>
-                            <select onchange="window.app.setGuruKelasFilter(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium">
+                            <label class="block text-[11px] font-extrabold text-ink uppercase mb-1">Kelas</label>
+                            <select onchange="window.app.setGuruKelasFilter(this.value)" class="nb-input px-3.5 py-2 rounded-xl bg-white text-sm font-bold">
                                 ${state.kelas.length ? state.kelas.map(k => `<option value="${k.id}" ${kelasId === k.id ? 'selected' : ''}>Kelas ${k.namaKelas}</option>`).join('') : `<option value="">-- Belum ada kelas --</option>`}
                             </select>
                         </div>
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">JP per Minggu</label>
+                            <label class="block text-[11px] font-extrabold text-ink uppercase mb-1">JP per Minggu</label>
                             <input type="number" min="1" max="20" value="${state.jpPerMinggu}" onchange="window.app.setJpPerMinggu(this.value)"
-                                class="w-28 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold">
+                                class="nb-input w-28 px-3.5 py-2 rounded-xl bg-white text-sm font-extrabold">
                         </div>
                     </div>
-                    <button onclick="window.app.openTPModal()" class="px-4 py-2 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-700 text-white text-sm font-semibold">+ Tambah TP</button>
+                    <button onclick="window.app.openTPModal()" class="nb-btn px-4 py-2.5 rounded-xl bg-bubble hover:bg-[#ff7eb8] text-ink text-sm font-extrabold">+ Tambah TP</button>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
-                    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-                        <h3 class="font-bold text-slate-800">Daftar Tujuan Pembelajaran (TP)</h3>
-                        <span class="text-xs font-semibold text-sage-700 bg-sage-50 px-2.5 py-1 rounded-lg">Total: ${totalJP} JP</span>
+                <div class="nb-card overflow-hidden mb-6">
+                    <div class="px-5 py-4 bg-white border-b-[3px] border-ink flex items-center justify-between gap-2">
+                        <h3 class="font-display font-bold text-lg text-ink">🎯 Daftar Tujuan Pembelajaran (TP)</h3>
+                        <span class="nb-pill px-3 py-1 rounded-full bg-mint text-xs font-extrabold">Total: ${totalJP} JP</span>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase">
-                                    <th class="px-6 py-3 font-semibold">Kode TP</th>
-                                    <th class="px-6 py-3 font-semibold">Deskripsi</th>
-                                    <th class="px-6 py-3 font-semibold">Alokasi JP</th>
-                                    <th class="px-6 py-3 font-semibold text-right">Aksi</th>
+                                <tr class="bg-butterLight border-b-[2.5px] border-ink text-ink text-xs font-extrabold uppercase">
+                                    <th class="px-6 py-3">Kode TP</th>
+                                    <th class="px-6 py-3">Deskripsi</th>
+                                    <th class="px-6 py-3">Alokasi JP</th>
+                                    <th class="px-6 py-3 text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 text-sm">
+                            <tbody class="divide-y-2 divide-ink/10 text-sm font-bold">
                                 ${listTP.length ? listTP.map(tp => `
-                                    <tr class="hover:bg-slate-50">
-                                        <td class="px-6 py-3 font-bold text-brandBlue-600">${tp.kodeTP}</td>
-                                        <td class="px-6 py-3 text-slate-700">${tp.deskripsiTP}</td>
+                                    <tr class="hover:bg-butterLight/40 transition">
+                                        <td class="px-6 py-3"><span class="nb-pill inline-block px-2.5 py-0.5 rounded-full bg-sky text-xs font-extrabold">${tp.kodeTP}</span></td>
+                                        <td class="px-6 py-3 text-ink">${tp.deskripsiTP}</td>
                                         <td class="px-6 py-3">
                                             <input type="number" min="1" value="${tp.alokasiJP}" onchange="window.app.updateTPJP('${tp.id}', this.value)"
-                                                class="w-20 px-2.5 py-1 rounded-lg border border-slate-200 text-sm font-semibold text-center">
+                                                class="nb-select-chip w-20 px-2.5 py-1 rounded-xl bg-white text-sm font-extrabold text-center">
                                         </td>
                                         <td class="px-6 py-3 text-right">
-                                            <button onclick="window.app.deleteTP('${tp.id}')" class="text-xs font-semibold text-red-600 hover:bg-red-50 px-2.5 py-1 rounded-lg">Hapus</button>
+                                            <button onclick="window.app.deleteTP('${tp.id}')" class="nb-btn text-xs font-extrabold bg-coralLight hover:bg-coral px-3 py-1 rounded-xl">Hapus</button>
                                         </td>
                                     </tr>
-                                `).join('') : `<tr><td colspan="4" class="px-6 py-8 text-center text-slate-400">Belum ada Tujuan Pembelajaran.</td></tr>`}
+                                `).join('') : `<tr><td colspan="4" class="px-6 py-8 text-center text-ink/55 font-bold">Belum ada Tujuan Pembelajaran.</td></tr>`}
                             </tbody>
                         </table>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="px-5 py-4 border-b border-slate-100 font-bold text-slate-800">Program Semester (Promes) Otomatis</div>
+                <div class="nb-card overflow-hidden">
+                    <div class="px-5 py-4 bg-lilacLight border-b-[3px] border-ink font-display font-bold text-lg text-ink">🌈 Program Semester (Promes) Otomatis</div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase">
-                                    <th class="px-4 py-3 font-semibold sticky left-0 bg-slate-50 z-10 min-w-[140px] border-r border-slate-200">Kode TP</th>
-                                    <th class="px-3 py-3 font-semibold text-center border-r border-slate-200">JP</th>
-                                    ${Array.from({ length: maxMinggu }, (_, i) => `<th class="px-2.5 py-3 font-semibold text-center min-w-[48px] border-r border-slate-100">M${i + 1}</th>`).join('')}
+                                <tr class="bg-cream border-b-[2.5px] border-ink text-ink text-xs font-extrabold uppercase">
+                                    <th class="px-4 py-3 sticky left-0 bg-cream z-10 min-w-[140px] border-r-2 border-ink">Kode TP</th>
+                                    <th class="px-3 py-3 text-center border-r-2 border-ink">JP</th>
+                                    ${Array.from({ length: maxMinggu }, (_, i) => `<th class="px-2.5 py-3 text-center min-w-[48px] border-r border-ink/15">M${i + 1}</th>`).join('')}
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 text-xs">
-                                ${promesRows.length ? promesRows.map(r => `
-                                    <tr>
-                                        <td class="px-4 py-2.5 font-semibold text-slate-800 sticky left-0 bg-white z-10 border-r border-slate-200">${r.tp.kodeTP}</td>
-                                        <td class="px-3 py-2.5 text-center font-bold border-r border-slate-200">${r.tp.alokasiJP}</td>
+                            <tbody class="divide-y-2 divide-ink/10 text-xs font-bold">
+                                ${promesRows.length ? promesRows.map((r, rIdx) => {
+                                    const fillBg = ['bg-mint', 'bg-butter', 'bg-sky', 'bg-bubbleLight', 'bg-peach'][rIdx % 5];
+                                    return `
+                                    <tr class="group hover:bg-butterLight/40">
+                                        <td class="px-4 py-2.5 font-extrabold text-ink sticky left-0 bg-white group-hover:bg-butterLight z-10 border-r-2 border-ink">${r.tp.kodeTP}</td>
+                                        <td class="px-3 py-2.5 text-center font-extrabold border-r-2 border-ink">${r.tp.alokasiJP}</td>
                                         ${Array.from({ length: maxMinggu }, (_, i) => {
                                             const jp = r.mingguDipakai[i + 1] || 0;
-                                            return `<td class="px-2 py-2.5 text-center border-r border-slate-100 ${jp ? 'bg-sage-100 text-sage-800 font-bold' : 'text-slate-300'}">${jp || '-'}</td>`;
+                                            return `<td class="px-2 py-2.5 text-center border-r border-ink/15 ${jp ? `${fillBg} text-ink font-extrabold` : 'text-ink/25'}">${jp || '-'}</td>`;
                                         }).join('')}
                                     </tr>
-                                `).join('') : `<tr><td colspan="${maxMinggu + 2}" class="px-6 py-8 text-center text-slate-400">Tambahkan TP untuk menyusun Promes otomatis.</td></tr>`}
+                                `}).join('') : `<tr><td colspan="${maxMinggu + 2}" class="px-6 py-8 text-center text-ink/55 font-bold">Tambahkan TP untuk menyusun Promes otomatis. ✨</td></tr>`}
                             </tbody>
                         </table>
                     </div>
@@ -1436,23 +1581,23 @@
 
         function openTPModal() {
             const kelasId = state.guruFilterKelas || (state.kelas[0]?.id || '');
-            openModal('Tambah Tujuan Pembelajaran', `
+            openModal('🎯 Tambah Tujuan Pembelajaran', `
                 <form id="form-tp" class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Kode TP</label>
-                        <input id="tp-kode" required placeholder="Contoh: TP 1.1" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Kode TP</label>
+                        <input id="tp-kode" required placeholder="Contoh: TP 1.1" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Deskripsi TP</label>
-                        <textarea id="tp-desc" required rows="3" placeholder="Peserta didik mampu memahami..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none"></textarea>
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Deskripsi TP</label>
+                        <textarea id="tp-desc" required rows="3" placeholder="Peserta didik mampu memahami..." class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold"></textarea>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Alokasi Jam Pelajaran (JP)</label>
-                        <input id="tp-jp" type="number" min="1" required value="4" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Alokasi Jam Pelajaran (JP)</label>
+                        <input id="tp-jp" type="number" min="1" required value="4" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                     </div>
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" onclick="window.app.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">Batal</button>
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-brandBlue-600 text-white text-sm font-semibold">Simpan</button>
+                    <div class="flex justify-end gap-2.5 pt-2">
+                        <button type="button" onclick="window.app.closeModal()" class="nb-btn px-4 py-2 rounded-xl bg-white text-sm font-extrabold">Batal</button>
+                        <button type="submit" class="nb-btn px-4 py-2 rounded-xl bg-mint hover:bg-[#82e29a] text-ink text-sm font-extrabold">Simpan TP</button>
                     </div>
                 </form>
             `);
@@ -1488,52 +1633,52 @@
             const dates = getTanggalDalamBulan(state.guruFilterAbsenBulan, state.guruFilterAbsenTanggal, hariJadwal.length ? hariJadwal : null);
 
             container.innerHTML = `
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm mb-6 flex flex-wrap items-end justify-between gap-3">
+                <div class="nb-card !bg-butterLight p-5 mb-6 flex flex-wrap items-end justify-between gap-3">
                     <div class="flex flex-wrap gap-3">
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Kelas</label>
-                            <select onchange="window.app.setGuruKelasFilter(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium">
+                            <label class="block text-[11px] font-extrabold text-ink uppercase mb-1">Kelas</label>
+                            <select onchange="window.app.setGuruKelasFilter(this.value)" class="nb-input px-3.5 py-2 rounded-xl bg-white text-sm font-bold">
                                 ${state.kelas.map(k => `<option value="${k.id}" ${kelasId === k.id ? 'selected' : ''}>Kelas ${k.namaKelas}</option>`).join('')}
                             </select>
                         </div>
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Bulan</label>
-                            <input type="month" value="${state.guruFilterAbsenBulan}" onchange="window.app.setGuruAbsenBulan(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium">
+                            <label class="block text-[11px] font-extrabold text-ink uppercase mb-1">Bulan</label>
+                            <input type="month" value="${state.guruFilterAbsenBulan}" onchange="window.app.setGuruAbsenBulan(this.value)" class="nb-input px-3.5 py-2 rounded-xl bg-white text-sm font-bold">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Filter Tanggal (Opsional)</label>
+                            <label class="block text-[11px] font-extrabold text-ink uppercase mb-1">Filter Tanggal (Opsional)</label>
                             <div class="flex items-center gap-1.5">
-                                <input type="date" value="${state.guruFilterAbsenTanggal}" onchange="window.app.setGuruAbsenTanggal(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium">
-                                ${state.guruFilterAbsenTanggal ? `<button onclick="window.app.setGuruAbsenTanggal('')" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-500 hover:bg-slate-100">Reset</button>` : ''}
+                                <input type="date" value="${state.guruFilterAbsenTanggal}" onchange="window.app.setGuruAbsenTanggal(this.value)" class="nb-input px-3.5 py-2 rounded-xl bg-white text-sm font-bold">
+                                ${state.guruFilterAbsenTanggal ? `<button onclick="window.app.setGuruAbsenTanggal('')" class="nb-btn px-2.5 py-2 rounded-xl bg-white text-xs font-extrabold">Reset</button>` : ''}
                             </div>
                         </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="window.app.semuaHadirMapel()" class="px-3.5 py-2 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-700 text-white text-xs font-semibold">Tandai Semua Hadir</button>
-                        <button onclick="window.app.exportAbsenMapel('pdf')" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">Unduh PDF</button>
-                        <button onclick="window.app.exportAbsenMapel('excel')" class="px-3.5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold">Unduh Excel</button>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button onclick="window.app.semuaHadirMapel()" class="nb-btn px-3.5 py-2 rounded-xl bg-sky hover:bg-[#70cfef] text-ink text-xs font-extrabold">✓ Semua Hadir</button>
+                        <button onclick="window.app.exportAbsenMapel('pdf')" class="nb-btn px-3.5 py-2 rounded-xl bg-coral hover:bg-[#ff758f] text-ink text-xs font-extrabold">PDF</button>
+                        <button onclick="window.app.exportAbsenMapel('excel')" class="nb-btn px-3.5 py-2 rounded-xl bg-mint hover:bg-[#82e29a] text-ink text-xs font-extrabold">Excel</button>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
+                <div class="nb-card overflow-hidden mb-6">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase">
-                                    <th class="px-4 py-3 font-semibold sticky left-0 bg-slate-50 z-10 min-w-[180px] border-r border-slate-200">Nama Siswa</th>
-                                    ${dates.map(d => `<th class="px-2 py-2 text-center border-r border-slate-100 min-w-[68px]"><div class="text-slate-700 font-bold">${d.day}</div><div class="text-[10px] font-normal normal-case">${d.hari.slice(0,3)}</div></th>`).join('')}
+                                <tr class="bg-lilacLight border-b-[2.5px] border-ink text-ink text-xs font-extrabold uppercase">
+                                    <th class="px-4 py-3 sticky left-0 bg-lilacLight z-10 min-w-[180px] border-r-2 border-ink">Nama Siswa</th>
+                                    ${dates.map(d => `<th class="px-2 py-2 text-center border-r border-ink/15 min-w-[70px]"><div class="text-ink font-extrabold">${d.day}</div><div class="text-[10px] font-bold text-ink/60 normal-case">${d.hari.slice(0,3)}</div></th>`).join('')}
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 text-sm">
+                            <tbody class="divide-y-2 divide-ink/10 text-sm font-bold">
                                 ${siswaKelas.length ? siswaKelas.map(s => `
-                                    <tr class="hover:bg-slate-50">
-                                        <td class="px-4 py-2.5 font-semibold text-slate-800 sticky left-0 bg-white z-10 border-r border-slate-200">${s.nama}</td>
+                                    <tr class="group hover:bg-butterLight/40 transition">
+                                        <td class="px-4 py-2.5 font-extrabold text-ink sticky left-0 bg-white group-hover:bg-butterLight z-10 border-r-2 border-ink">${s.nama}</td>
                                         ${dates.map(d => {
                                             const rec = state.absensiMapel.find(a => a.siswaId === s.id && a.tanggal === d.iso && a.kelasId === kelasId && a.guruId === state.currentUser.id);
                                             const cur = rec ? rec.status : '';
                                             return `
-                                                <td class="px-1.5 py-2 text-center border-r border-slate-100">
-                                                    <select onchange="window.app.setStatusMapel('${s.id}','${d.iso}',this.value)" class="px-1.5 py-1 rounded-lg border text-xs font-bold outline-none ${cur === 'H' ? 'bg-sage-50 text-sage-700 border-sage-300' : cur === 'I' ? 'bg-brandOrange-50 text-brandOrange-600 border-brandOrange-300' : cur === 'S' ? 'bg-brandBlue-50 text-brandBlue-700 border-brandBlue-300' : cur === 'A' ? 'bg-red-50 text-red-600 border-red-300' : 'bg-white border-slate-200 text-slate-500'}">
+                                                <td class="px-1.5 py-2 text-center border-r border-ink/15">
+                                                    <select onchange="window.app.setStatusMapel('${s.id}','${d.iso}',this.value)" class="nb-select-chip px-1.5 py-1 rounded-xl text-xs font-extrabold ${cur === 'H' ? 'bg-mint text-ink' : cur === 'I' ? 'bg-butter text-ink' : cur === 'S' ? 'bg-sky text-ink' : cur === 'A' ? 'bg-coral text-ink' : 'bg-white text-ink/50'}">
                                                         <option value="" ${cur === '' ? 'selected' : ''}>-</option>
                                                         <option value="H" ${cur === 'H' ? 'selected' : ''}>H</option>
                                                         <option value="I" ${cur === 'I' ? 'selected' : ''}>I</option>
@@ -1544,28 +1689,28 @@
                                             `;
                                         }).join('')}
                                     </tr>
-                                `).join('') : `<tr><td colspan="${dates.length + 1}" class="px-6 py-8 text-center text-slate-400">Belum ada siswa di kelas ini.</td></tr>`}
+                                `).join('') : `<tr><td colspan="${dates.length + 1}" class="px-6 py-8 text-center text-ink/55 font-bold">Belum ada siswa di kelas ini.</td></tr>`}
                             </tbody>
                         </table>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="px-5 py-4 border-b border-slate-100 font-bold text-slate-800">Rekapitulasi Kehadiran Bulan ${state.guruFilterAbsenBulan}</div>
+                <div class="nb-card overflow-hidden">
+                    <div class="px-5 py-4 bg-mintLight border-b-[3px] border-ink font-display font-bold text-lg text-ink">📋 Rekapitulasi Kehadiran Bulan ${state.guruFilterAbsenBulan}</div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase">
-                                    <th class="px-6 py-3 font-semibold">NISN</th>
-                                    <th class="px-6 py-3 font-semibold">Nama Siswa</th>
-                                    <th class="px-4 py-3 font-semibold text-center">H</th>
-                                    <th class="px-4 py-3 font-semibold text-center">I</th>
-                                    <th class="px-4 py-3 font-semibold text-center">S</th>
-                                    <th class="px-4 py-3 font-semibold text-center">A</th>
-                                    <th class="px-6 py-3 font-semibold text-center">Persentase</th>
+                                <tr class="bg-cream border-b-[2.5px] border-ink text-ink text-xs font-extrabold uppercase">
+                                    <th class="px-6 py-3">NISN</th>
+                                    <th class="px-6 py-3">Nama Siswa</th>
+                                    <th class="px-4 py-3 text-center">H</th>
+                                    <th class="px-4 py-3 text-center">I</th>
+                                    <th class="px-4 py-3 text-center">S</th>
+                                    <th class="px-4 py-3 text-center">A</th>
+                                    <th class="px-6 py-3 text-center">Persentase</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 text-sm">
+                            <tbody class="divide-y-2 divide-ink/10 text-sm font-bold">
                                 ${siswaKelas.length ? siswaKelas.map(s => {
                                     const all = state.absensiMapel.filter(a => a.siswaId === s.id && a.kelasId === kelasId && a.tanggal.startsWith(state.guruFilterAbsenBulan));
                                     const H = all.filter(a => a.status === 'H').length;
@@ -1575,17 +1720,17 @@
                                     const total = H + I + S + A;
                                     const pct = total ? Math.round((H / total) * 100) : 0;
                                     return `
-                                        <tr>
-                                            <td class="px-6 py-3 font-mono text-xs text-slate-500">${s.nisn}</td>
-                                            <td class="px-6 py-3 font-semibold text-slate-800">${s.nama}</td>
-                                            <td class="px-4 py-3 text-center text-sage-700 font-bold">${H}</td>
-                                            <td class="px-4 py-3 text-center text-brandOrange-600 font-bold">${I}</td>
-                                            <td class="px-4 py-3 text-center text-brandBlue-600 font-bold">${S}</td>
-                                            <td class="px-4 py-3 text-center text-red-600 font-bold">${A}</td>
-                                            <td class="px-6 py-3 text-center font-bold">${pct}%</td>
+                                        <tr class="hover:bg-mintLight/40 transition">
+                                            <td class="px-6 py-3 font-mono text-xs text-ink/70">${s.nisn}</td>
+                                            <td class="px-6 py-3 font-extrabold text-ink">${s.nama}</td>
+                                            <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-lg bg-mint border border-ink font-extrabold text-xs">${H}</span></td>
+                                            <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-lg bg-butter border border-ink font-extrabold text-xs">${I}</span></td>
+                                            <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-lg bg-sky border border-ink font-extrabold text-xs">${S}</span></td>
+                                            <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-lg bg-coral border border-ink font-extrabold text-xs">${A}</span></td>
+                                            <td class="px-6 py-3 text-center"><span class="nb-pill inline-block px-2.5 py-0.5 rounded-full bg-white text-xs font-extrabold">${pct}%</span></td>
                                         </tr>
                                     `;
-                                }).join('') : `<tr><td colspan="7" class="px-6 py-8 text-center text-slate-400">Belum ada data rekap.</td></tr>`}
+                                }).join('') : `<tr><td colspan="7" class="px-6 py-8 text-center text-ink/55 font-bold">Belum ada data rekap.</td></tr>`}
                             </tbody>
                         </table>
                     </div>
@@ -1637,33 +1782,33 @@
             const tugasKelas = state.tugasHarian.filter(t => t.guruId === state.currentUser.id && t.kelasId === kelasId);
 
             container.innerHTML = `
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div class="nb-card !bg-peachLight p-5 mb-5 flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Kelas</label>
-                        <select onchange="window.app.setGuruKelasFilter(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium">
+                        <label class="block text-[11px] font-extrabold text-ink uppercase mb-1">Kelas</label>
+                        <select onchange="window.app.setGuruKelasFilter(this.value)" class="nb-input px-3.5 py-2 rounded-xl bg-white text-sm font-bold">
                             ${state.kelas.map(k => `<option value="${k.id}" ${kelasId === k.id ? 'selected' : ''}>Kelas ${k.namaKelas}</option>`).join('')}
                         </select>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="window.app.openTugasModal()" class="px-4 py-2 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-700 text-white text-xs font-semibold">+ Tambah Tugas Harian</button>
-                        <button onclick="window.app.exportNilaiGuru('pdf')" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">Unduh PDF</button>
-                        <button onclick="window.app.exportNilaiGuru('excel')" class="px-3.5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold">Unduh Excel</button>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button onclick="window.app.openTugasModal()" class="nb-btn px-4 py-2 rounded-xl bg-bubble hover:bg-[#ff7eb8] text-ink text-xs font-extrabold">+ Tambah Tugas Harian</button>
+                        <button onclick="window.app.exportNilaiGuru('pdf')" class="nb-btn px-3.5 py-2 rounded-xl bg-coral hover:bg-[#ff758f] text-ink text-xs font-extrabold">PDF</button>
+                        <button onclick="window.app.exportNilaiGuru('excel')" class="nb-btn px-3.5 py-2 rounded-xl bg-mint hover:bg-[#82e29a] text-ink text-xs font-extrabold">Excel</button>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="nb-card overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase">
-                                    <th class="px-4 py-3 font-semibold sticky left-0 bg-slate-50 z-10 min-w-[180px] border-r border-slate-200">Nama Siswa</th>
-                                    ${tugasKelas.map(t => `<th class="px-3 py-2 text-center border-r border-slate-100 min-w-[110px]"><div class="font-bold text-slate-700">${t.nama}</div><div class="text-[10px] font-normal normal-case">${t.kodeTP} • ${t.tanggal}</div></th>`).join('')}
-                                    <th class="px-3 py-3 text-center font-semibold border-r border-slate-100">Rata-rata Harian (70%)</th>
-                                    <th class="px-3 py-3 text-center font-semibold border-r border-slate-100">Sumatif Akhir (30%)</th>
-                                    <th class="px-4 py-3 text-center font-semibold">Nilai Akhir</th>
+                                <tr class="bg-skyLight border-b-[2.5px] border-ink text-ink text-xs font-extrabold uppercase">
+                                    <th class="px-4 py-3 sticky left-0 bg-skyLight z-10 min-w-[180px] border-r-2 border-ink">Nama Siswa</th>
+                                    ${tugasKelas.map(t => `<th class="px-3 py-2 text-center border-r border-ink/15 min-w-[120px]"><div class="font-extrabold text-ink">${t.nama}</div><div class="text-[10px] font-bold text-ink/60 normal-case">${t.kodeTP} • ${t.tanggal}</div></th>`).join('')}
+                                    <th class="px-3 py-3 text-center border-r border-ink/15">Rata-rata Harian (70%)</th>
+                                    <th class="px-3 py-3 text-center border-r border-ink/15">Sumatif Akhir (30%)</th>
+                                    <th class="px-4 py-3 text-center bg-butter">Nilai Akhir</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 text-sm">
+                            <tbody class="divide-y-2 divide-ink/10 text-sm font-bold">
                                 ${siswaKelas.length ? siswaKelas.map(s => {
                                     let rec = state.nilai.find(n => n.siswaId === s.id && n.guruId === state.currentUser.id);
                                     if (!rec) {
@@ -1675,26 +1820,26 @@
                                     const sumatifVal = (rec.sumatif !== null && rec.sumatif !== '') ? Number(rec.sumatif) : 0;
                                     const nilaiAkhir = Math.round(avg * 0.7 + sumatifVal * 0.3);
                                     return `
-                                        <tr class="hover:bg-slate-50">
-                                            <td class="px-4 py-2.5 font-semibold text-slate-800 sticky left-0 bg-white z-10 border-r border-slate-200">${s.nama}</td>
+                                        <tr class="group hover:bg-butterLight/40 transition">
+                                            <td class="px-4 py-2.5 font-extrabold text-ink sticky left-0 bg-white group-hover:bg-butterLight z-10 border-r-2 border-ink">${s.nama}</td>
                                             ${tugasKelas.map(t => {
                                                 const v = rec.skorTugas?.[t.id] ?? '';
                                                 return `
-                                                    <td class="px-2 py-2 text-center border-r border-slate-100">
+                                                    <td class="px-2 py-2 text-center border-r border-ink/15">
                                                         <input type="number" min="0" max="100" value="${v}" onchange="window.app.updateNilaiTugas('${s.id}','${t.id}',this.value)"
-                                                            class="w-16 px-2 py-1 rounded-lg border ${v === '' ? 'border-brandOrange-300 bg-brandOrange-50' : 'border-slate-200'} text-center text-xs font-semibold outline-none">
+                                                            class="nb-select-chip w-16 px-2 py-1 rounded-xl ${v === '' ? 'bg-peachLight' : 'bg-white'} text-center text-xs font-extrabold">
                                                     </td>
                                                 `;
                                             }).join('')}
-                                            <td class="px-3 py-2.5 text-center text-xs font-semibold border-r border-slate-100">${filled.length ? avg.toFixed(1) : '-'} <span class="text-slate-400">(${(avg * 0.7).toFixed(1)})</span></td>
-                                            <td class="px-2 py-2 text-center border-r border-slate-100">
+                                            <td class="px-3 py-2.5 text-center text-xs font-extrabold border-r border-ink/15">${filled.length ? avg.toFixed(1) : '-'} <span class="text-ink/55">(${(avg * 0.7).toFixed(1)})</span></td>
+                                            <td class="px-2 py-2 text-center border-r border-ink/15">
                                                 <input type="number" min="0" max="100" value="${rec.sumatif ?? ''}" onchange="window.app.updateNilaiSumatif('${s.id}',this.value)"
-                                                    class="w-16 px-2 py-1 rounded-lg border border-slate-200 text-center text-xs font-semibold outline-none">
+                                                    class="nb-select-chip w-16 px-2 py-1 rounded-xl bg-white text-center text-xs font-extrabold">
                                             </td>
-                                            <td class="px-4 py-2.5 text-center font-extrabold text-brandBlue-700">${nilaiAkhir}</td>
+                                            <td class="px-4 py-2.5 text-center bg-butterLight/60"><span class="nb-pill inline-block min-w-[44px] px-2.5 py-0.5 rounded-full bg-butter font-display font-bold text-sm text-ink">${nilaiAkhir}</span></td>
                                         </tr>
                                     `;
-                                }).join('') : `<tr><td colspan="${tugasKelas.length + 4}" class="px-6 py-8 text-center text-slate-400">Belum ada siswa di kelas ini.</td></tr>`}
+                                }).join('') : `<tr><td colspan="${tugasKelas.length + 4}" class="px-6 py-8 text-center text-ink/55 font-bold">Belum ada siswa di kelas ini.</td></tr>`}
                             </tbody>
                         </table>
                     </div>
@@ -1705,29 +1850,29 @@
         function openTugasModal() {
             const kelasId = state.guruFilterKelas || (state.kelas[0]?.id || '');
             const today = new Date().toISOString().slice(0, 10);
-            openModal('Tambah Tugas Harian', `
+            openModal('📝 Tambah Tugas Harian', `
                 <form id="form-tugas" class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Nama Tugas</label>
-                        <input id="tg-nama" required placeholder="Contoh: Tugas 1" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Nama Tugas</label>
+                        <input id="tg-nama" required placeholder="Contoh: Tugas 1" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Deskripsi Singkat</label>
-                        <input id="tg-desc" required placeholder="Contoh: Latihan halaman 12" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Deskripsi Singkat</label>
+                        <input id="tg-desc" required placeholder="Contoh: Latihan halaman 12" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Kode TP</label>
-                            <input id="tg-tp" required placeholder="Contoh: TP 1.1" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                            <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Kode TP</label>
+                            <input id="tg-tp" required placeholder="Contoh: TP 1.1" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Tanggal</label>
-                            <input id="tg-tgl" type="date" required value="${today}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                            <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Tanggal</label>
+                            <input id="tg-tgl" type="date" required value="${today}" class="nb-input w-full px-3 py-2.5 rounded-xl bg-white text-sm font-bold">
                         </div>
                     </div>
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" onclick="window.app.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">Batal</button>
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-brandBlue-600 text-white text-sm font-semibold">Buat Kolom Nilai</button>
+                    <div class="flex justify-end gap-2.5 pt-2">
+                        <button type="button" onclick="window.app.closeModal()" class="nb-btn px-4 py-2 rounded-xl bg-white text-sm font-extrabold">Batal</button>
+                        <button type="submit" class="nb-btn px-4 py-2 rounded-xl bg-bubble hover:bg-[#ff7eb8] text-ink text-sm font-extrabold">Buat Kolom Nilai</button>
                     </div>
                 </form>
             `);
@@ -1776,46 +1921,57 @@
 
             container.innerHTML = `
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-                        <p class="text-xs font-semibold text-slate-500 uppercase">Murid Perwalian</p>
-                        <p class="text-3xl font-extrabold text-slate-800 mt-1">${siswaWali.length} <span class="text-sm font-medium text-slate-500">Siswa</span></p>
-                        <p class="text-xs text-sage-600 font-semibold mt-1">Kelas ${getNamaKelas(kelasId)}</p>
+                    <div class="nb-card !bg-mint p-5 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-[11px] font-extrabold text-ink/75 uppercase">Murid Perwalian</p>
+                            <p class="font-display text-4xl font-bold text-ink mt-1 leading-none">${siswaWali.length} <span class="text-base font-bold">Siswa</span></p>
+                            <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-white border-2 border-ink text-[10px] font-extrabold">Kelas ${getNamaKelas(kelasId)}</span>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-white border-[2.5px] border-ink shadow-[3px_3px_0px_#1E1B2E] flex items-center justify-center text-2xl shrink-0">🌟</div>
                     </div>
-                    <div class="bg-brandOrange-50 rounded-2xl p-5 border border-brandOrange-200 shadow-sm">
-                        <p class="text-xs font-semibold text-brandOrange-600 uppercase">Belum Kumpul Tugas</p>
-                        <p class="text-3xl font-extrabold text-slate-800 mt-1">${belumTugas.length}</p>
-                        <p class="text-xs text-brandOrange-600 font-medium mt-1">Terintegrasi dari Guru Mapel</p>
+                    <div class="nb-card !bg-peach p-5 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-[11px] font-extrabold text-ink/75 uppercase">Belum Kumpul Tugas</p>
+                            <p class="font-display text-4xl font-bold text-ink mt-1 leading-none">${belumTugas.length}</p>
+                            <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-white border-2 border-ink text-[10px] font-extrabold">Dari Guru Mapel</span>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-white border-[2.5px] border-ink shadow-[3px_3px_0px_#1E1B2E] flex items-center justify-center text-2xl shrink-0">📌</div>
                     </div>
                 </div>
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm mb-6">
-                    <h3 class="font-bold text-slate-800 mb-3">Grafik Kehadiran Kelas ${getNamaKelas(kelasId)} per Bulan</h3>
-                    <div class="h-60 relative"><canvas id="chart-wali-absen"></canvas></div>
+                <div class="nb-card p-5 mb-6">
+                    <h3 class="font-display font-bold text-lg text-ink mb-4">📊 Grafik Kehadiran Kelas ${getNamaKelas(kelasId)} per Bulan</h3>
+                    <div class="h-60 relative bg-cream rounded-2xl border-2 border-dashed border-ink/25 p-3"><canvas id="chart-wali-absen"></canvas></div>
                 </div>
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="px-5 py-4 border-b border-slate-100 font-bold text-slate-800">Daftar Siswa Belum Mengumpulkan Tugas</div>
+                <div class="nb-card overflow-hidden">
+                    <div class="px-5 py-4 bg-peachLight border-b-[3px] border-ink font-display font-bold text-lg text-ink">⏰ Daftar Siswa Belum Mengumpulkan Tugas</div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase">
+                                <tr class="bg-cream border-b-[2.5px] border-ink text-ink text-xs font-extrabold uppercase">
                                     <th class="px-6 py-3">Siswa</th>
                                     <th class="px-6 py-3">Mapel</th>
                                     <th class="px-6 py-3">Tugas Kurang</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 text-sm">
+                            <tbody class="divide-y-2 divide-ink/10 text-sm font-bold">
                                 ${belumTugas.length ? belumTugas.map(i => `
-                                    <tr>
-                                        <td class="px-6 py-3 font-semibold">${i.nama}</td>
-                                        <td class="px-6 py-3 text-slate-600">${i.mapel}</td>
-                                        <td class="px-6 py-3"><span class="px-2 py-0.5 rounded bg-brandOrange-50 text-brandOrange-600 text-xs font-semibold">${i.tugasKurang.join(', ')}</span></td>
+                                    <tr class="hover:bg-peachLight/40 transition">
+                                        <td class="px-6 py-3 font-extrabold text-ink">${i.nama}</td>
+                                        <td class="px-6 py-3 text-ink/75">${i.mapel}</td>
+                                        <td class="px-6 py-3"><span class="nb-pill inline-block px-2.5 py-0.5 rounded-full bg-butter text-ink text-xs font-extrabold">${i.tugasKurang.join(', ')}</span></td>
                                     </tr>
-                                `).join('') : `<tr><td colspan="3" class="px-6 py-8 text-center text-emerald-600">Seluruh murid sudah mengumpulkan tugas.</td></tr>`}
+                                `).join('') : `<tr><td colspan="3" class="px-6 py-8 text-center text-ink/70 font-extrabold">🎉 Seluruh murid sudah mengumpulkan tugas!</td></tr>`}
                             </tbody>
                         </table>
                     </div>
                 </div>
             `;
-            renderBarChart('chart-wali-absen', state.kehadiranBulanan.map(b => b.bulan), state.kehadiranBulanan.map(b => b.persen), 'Kehadiran (%)');
+            renderBarChart(
+                'chart-wali-absen',
+                state.kehadiranBulanan.length ? state.kehadiranBulanan.map(b => b.bulan) : ['Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+                state.kehadiranBulanan.length ? state.kehadiranBulanan.map(b => b.persen) : [0, 0, 0, 0, 0, 0],
+                'Kehadiran (%)'
+            );
         }
 
         function renderWaliKehadiran(container) {
@@ -1824,40 +1980,40 @@
             const dates = getTanggalDalamBulan(state.waliFilterBulan, state.waliFilterTanggal, null);
 
             container.innerHTML = `
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm mb-6 flex flex-wrap items-end justify-between gap-3">
+                <div class="nb-card !bg-butterLight p-5 mb-6 flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <p class="text-xs text-slate-500">Kelas Perwalian</p>
-                        <h3 class="font-bold text-slate-800">Kelas ${getNamaKelas(kelasId)}</h3>
+                        <p class="text-[11px] font-extrabold text-ink/65 uppercase">Kelas Perwalian</p>
+                        <h3 class="font-display font-bold text-xl text-ink">Kelas ${getNamaKelas(kelasId)} 🌟</h3>
                     </div>
                     <div class="flex flex-wrap gap-3">
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Bulan</label>
-                            <input type="month" value="${state.waliFilterBulan}" onchange="window.app.setWaliBulan(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium">
+                            <label class="block text-[11px] font-extrabold text-ink uppercase mb-1">Bulan</label>
+                            <input type="month" value="${state.waliFilterBulan}" onchange="window.app.setWaliBulan(this.value)" class="nb-input px-3.5 py-2 rounded-xl bg-white text-sm font-bold">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Filter Tanggal (Opsional)</label>
+                            <label class="block text-[11px] font-extrabold text-ink uppercase mb-1">Filter Tanggal (Opsional)</label>
                             <div class="flex items-center gap-1.5">
-                                <input type="date" value="${state.waliFilterTanggal}" onchange="window.app.setWaliTanggal(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium">
-                                ${state.waliFilterTanggal ? `<button onclick="window.app.setWaliTanggal('')" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-500 hover:bg-slate-100">Reset</button>` : ''}
+                                <input type="date" value="${state.waliFilterTanggal}" onchange="window.app.setWaliTanggal(this.value)" class="nb-input px-3.5 py-2 rounded-xl bg-white text-sm font-bold">
+                                ${state.waliFilterTanggal ? `<button onclick="window.app.setWaliTanggal('')" class="nb-btn px-2.5 py-2 rounded-xl bg-white text-xs font-extrabold">Reset</button>` : ''}
                             </div>
                         </div>
                         <div class="flex items-end gap-2">
-                            <button onclick="window.app.exportAbsenWali('pdf')" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">Unduh PDF</button>
-                            <button onclick="window.app.exportAbsenWali('excel')" class="px-3.5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold">Unduh Excel</button>
+                            <button onclick="window.app.exportAbsenWali('pdf')" class="nb-btn px-3.5 py-2 rounded-xl bg-coral hover:bg-[#ff758f] text-ink text-xs font-extrabold">PDF</button>
+                            <button onclick="window.app.exportAbsenWali('excel')" class="nb-btn px-3.5 py-2 rounded-xl bg-mint hover:bg-[#82e29a] text-ink text-xs font-extrabold">Excel</button>
                         </div>
                     </div>
                 </div>
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="nb-card overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase">
-                                    <th class="px-4 py-3 font-semibold sticky left-0 bg-slate-50 z-10 min-w-[180px] border-r border-slate-200">Nama Siswa</th>
-                                    ${dates.map(d => `<th class="px-2 py-2 text-center border-r border-slate-100 min-w-[68px]"><div class="text-slate-700 font-bold">${d.day}</div><div class="text-[10px] font-normal normal-case">${d.hari.slice(0,3)}</div></th>`).join('')}
-                                    <th class="px-4 py-3 font-semibold text-center min-w-[120px]">Rekap (H/I/S/A)</th>
+                                <tr class="bg-lilacLight border-b-[2.5px] border-ink text-ink text-xs font-extrabold uppercase">
+                                    <th class="px-4 py-3 sticky left-0 bg-lilacLight z-10 min-w-[180px] border-r-2 border-ink">Nama Siswa</th>
+                                    ${dates.map(d => `<th class="px-2 py-2 text-center border-r border-ink/15 min-w-[70px]"><div class="text-ink font-extrabold">${d.day}</div><div class="text-[10px] font-bold text-ink/60 normal-case">${d.hari.slice(0,3)}</div></th>`).join('')}
+                                    <th class="px-4 py-3 text-center min-w-[140px] bg-butterLight">Rekap (H/I/S/A)</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 text-sm">
+                            <tbody class="divide-y-2 divide-ink/10 text-sm font-bold">
                                 ${siswaWali.length ? siswaWali.map(s => {
                                     const all = state.absensiHarian.filter(a => a.siswaId === s.id && a.kelasId === kelasId);
                                     const H = all.filter(a => a.status === 'H').length;
@@ -1865,14 +2021,14 @@
                                     const S = all.filter(a => a.status === 'S').length;
                                     const A = all.filter(a => a.status === 'A').length;
                                     return `
-                                        <tr class="hover:bg-slate-50">
-                                            <td class="px-4 py-2.5 font-semibold text-slate-800 sticky left-0 bg-white z-10 border-r border-slate-200">${s.nama}</td>
+                                        <tr class="group hover:bg-butterLight/40 transition">
+                                            <td class="px-4 py-2.5 font-extrabold text-ink sticky left-0 bg-white group-hover:bg-butterLight z-10 border-r-2 border-ink">${s.nama}</td>
                                             ${dates.map(d => {
                                                 const rec = state.absensiHarian.find(a => a.siswaId === s.id && a.tanggal === d.iso && a.kelasId === kelasId);
                                                 const cur = rec ? rec.status : '';
                                                 return `
-                                                    <td class="px-1.5 py-2 text-center border-r border-slate-100">
-                                                        <select onchange="window.app.setStatusWali('${s.id}','${d.iso}',this.value)" class="px-1.5 py-1 rounded-lg border text-xs font-bold outline-none ${cur === 'H' ? 'bg-sage-50 text-sage-700 border-sage-300' : cur === 'I' ? 'bg-brandOrange-50 text-brandOrange-600 border-brandOrange-300' : cur === 'S' ? 'bg-brandBlue-50 text-brandBlue-700 border-brandBlue-300' : cur === 'A' ? 'bg-red-50 text-red-600 border-red-300' : 'bg-white border-slate-200 text-slate-500'}">
+                                                    <td class="px-1.5 py-2 text-center border-r border-ink/15">
+                                                        <select onchange="window.app.setStatusWali('${s.id}','${d.iso}',this.value)" class="nb-select-chip px-1.5 py-1 rounded-xl text-xs font-extrabold ${cur === 'H' ? 'bg-mint text-ink' : cur === 'I' ? 'bg-butter text-ink' : cur === 'S' ? 'bg-sky text-ink' : cur === 'A' ? 'bg-coral text-ink' : 'bg-white text-ink/50'}">
                                                             <option value="" ${cur === '' ? 'selected' : ''}>-</option>
                                                             <option value="H" ${cur === 'H' ? 'selected' : ''}>H</option>
                                                             <option value="I" ${cur === 'I' ? 'selected' : ''}>I</option>
@@ -1882,10 +2038,15 @@
                                                     </td>
                                                 `;
                                             }).join('')}
-                                            <td class="px-4 py-2.5 text-center text-xs font-semibold whitespace-nowrap">H:${H} I:${I} S:${S} A:${A}</td>
+                                            <td class="px-4 py-2.5 text-center text-xs font-extrabold whitespace-nowrap bg-butterLight/40">
+                                                <span class="px-1.5 py-0.5 rounded bg-mint border border-ink">H:${H}</span>
+                                                <span class="px-1.5 py-0.5 rounded bg-butter border border-ink">I:${I}</span>
+                                                <span class="px-1.5 py-0.5 rounded bg-sky border border-ink">S:${S}</span>
+                                                <span class="px-1.5 py-0.5 rounded bg-coral border border-ink">A:${A}</span>
+                                            </td>
                                         </tr>
                                     `;
-                                }).join('') : `<tr><td colspan="${dates.length + 2}" class="px-6 py-8 text-center text-slate-400">Belum ada murid perwalian di kelas ini.</td></tr>`}
+                                }).join('') : `<tr><td colspan="${dates.length + 2}" class="px-6 py-8 text-center text-ink/55 font-bold">Belum ada murid perwalian di kelas ini.</td></tr>`}
                             </tbody>
                         </table>
                     </div>
