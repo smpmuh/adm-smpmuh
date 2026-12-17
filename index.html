@@ -114,7 +114,7 @@
                 </div>
 
                 <div class="relative z-10 mt-8 pt-4 border-t border-white/10 text-[11px] text-sage-200/80">
-                    Siap Integrasi Firebase &amp; GitHub Pages
+                    Terhubung dengan Firebase Authentication &amp; Cloud Firestore
                 </div>
             </div>
 
@@ -128,41 +128,21 @@
                 <form id="login-form" class="space-y-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Email Sekolah</label>
-                        <input id="login-email" type="email" value="admin@sekolah.sch.id" required
+                        <input id="login-email" type="email" placeholder="nama@sekolah.sch.id" required
                             class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-brandBlue-500 focus:ring-2 focus:ring-brandBlue-100 outline-none transition">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Password</label>
-                        <input id="login-password" type="password" value="123456" required
+                        <input id="login-password" type="password" placeholder="Masukkan password" required
                             class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-brandBlue-500 focus:ring-2 focus:ring-brandBlue-100 outline-none transition">
                     </div>
-                    <button type="submit"
-                        class="w-full py-3 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-700 text-white font-semibold text-sm shadow-md shadow-brandBlue-500/20 transition">
+                    <button id="btn-login-submit" type="submit"
+                        class="w-full py-3 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-md shadow-brandBlue-500/20 transition">
                         Masuk ke Aplikasi
                     </button>
                 </form>
 
-                <!-- Akses Cepat Demo -->
-                <div class="mt-7 pt-5 border-t border-slate-100">
-                    <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider text-center mb-3">Akses Cepat Mode Demo</p>
-                    <div class="grid grid-cols-3 gap-2.5">
-                        <button onclick="window.app.demoLogin('admin')"
-                            class="px-3 py-3 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-800 border border-sage-200 text-xs font-semibold transition flex flex-col items-center gap-1.5 shadow-sm">
-                            <span class="w-2.5 h-2.5 rounded-full bg-sage-600"></span>
-                            Admin
-                        </button>
-                        <button onclick="window.app.demoLogin('guru')"
-                            class="px-3 py-3 rounded-xl bg-brandBlue-50 hover:bg-brandBlue-100 text-brandBlue-700 border border-brandBlue-100 text-xs font-semibold transition flex flex-col items-center gap-1.5 shadow-sm">
-                            <span class="w-2.5 h-2.5 rounded-full bg-brandBlue-600"></span>
-                            Guru Mapel
-                        </button>
-                        <button onclick="window.app.demoLogin('walikelas')"
-                            class="px-3 py-3 rounded-xl bg-brandOrange-50 hover:bg-brandOrange-100 text-brandOrange-600 border border-brandOrange-200 text-xs font-semibold transition flex flex-col items-center gap-1.5 shadow-sm">
-                            <span class="w-2.5 h-2.5 rounded-full bg-brandOrange-500"></span>
-                            Wali Kelas
-                        </button>
-                    </div>
-                </div>
+                <p id="login-error" class="hidden mt-4 px-4 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-medium"></p>
             </div>
         </div>
     </div>
@@ -202,77 +182,77 @@
             </div>
 
             <!-- Navigasi Menu -->
-            <nav id="sidebar-nav" class="flex-1 px-3 py-4 space-y-1 overflow-y-auto"></nav>
-
-            <!-- Logout -->
-            <div class="p-3 border-t border-sage-700/80">
-                <button onclick="window.app.logout()" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-sage-100 hover:bg-red-500/20 hover:text-red-200 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-                    Keluar
-                </button>
-            </div>
-        </aside>
-
-        <!-- Area Konten Utama -->
-        <div class="flex-1 flex flex-col min-w-0">
-            <!-- Topbar -->
-            <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20">
-                <div class="flex items-center gap-3 min-w-0">
-                    <button onclick="window.app.toggleSidebar(true)" class="lg:hidden p-2 rounded-xl hover:bg-slate-100 text-slate-600">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                    </button>
-                    <h2 id="page-title" class="font-bold text-slate-800 text-base sm:text-lg truncate">Dashboard</h2>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span id="today-badge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage-50 text-sage-700 border border-sage-200 text-xs font-semibold"></span>
-                </div>
-            </header>
-
-            <!-- Konten Dinamis -->
-            <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto fade-in"></main>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL GLOBAL ==================== -->
-    <div id="modal-backdrop" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] hidden items-center justify-center p-4">
-        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden fade-in">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                <h3 id="modal-title" class="font-bold text-slate-800">Judul Modal</h3>
-                <button onclick="window.app.closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
-            </div>
-            <div id="modal-body" class="p-6 max-h-[80vh] overflow-y-auto"></div>
-        </div>
-    </div>
-
-    <script>
-        // ==================== KONSTANTA & HELPER ====================
-        const HARI_LIST = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-
-        function getHariIni() {
-            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-            const name = days[new Date().getDay()];
-            return name === 'Minggu' ? 'Senin' : name;
+        // ==================== AUTENTIKASI FIREBASE ====================
+        function masukAplikasi(user) {
+            state.currentUser = user;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            document.getElementById('sidebar-user-name').textContent = user.nama || user.email;
+            const initials = (user.nama || user.email || 'SG').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+            const avatarEl = document.getElementById('sidebar-user-avatar');
+            if (avatarEl) avatarEl.textContent = initials || 'SG';
+            const roleLabel = { admin: 'Pimpinan / Admin', guru: 'Guru Mapel', walikelas: 'Wali Kelas' };
+            document.getElementById('sidebar-user-role').textContent = roleLabel[user.role] || user.role;
+            document.getElementById('today-badge').textContent = `${getHariIni()}, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+            navigate('dashboard');
+            showToast(`Selamat datang, ${user.nama || user.email}!`, 'success');
         }
 
-        const MENUS = {
-            admin: [
-                { id: 'dashboard', label: 'Dashboard', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
-                { id: 'akun', label: 'Manajemen Akun', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z' },
-                { id: 'jadwal', label: 'Jadwal Pelajaran', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
-                { id: 'siswa', label: 'Data Siswa', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
-            ],
-            guru: [
-                { id: 'dashboard', label: 'Dashboard', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
-                { id: 'tp_promes', label: 'TP & Program Semester', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01' },
-                { id: 'kehadiran_mapel', label: 'Kehadiran Siswa', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
-                { id: 'nilai', label: 'Nilai Harian & Sumatif', icon: 'M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z' },
-            ],
-            walikelas: [
-                { id: 'dashboard', label: 'Dashboard', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
-                { id: 'kehadiran_wali', label: 'Kehadiran Siswa', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
-            ]
+        async function logout() {
+            try {
+                if (window.logoutFirebase) {
+                    await window.logoutFirebase();
+                }
+            } catch (err) {
+                console.error('Gagal logout Firebase:', err);
+            }
+            state.currentUser = null;
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('login-password').value = '';
+            showToast('Anda telah keluar dari aplikasi.', 'info');
+        }
+
+        document.getElementById('login-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const btn = document.getElementById('btn-login-submit');
+            const errBox = document.getElementById('login-error');
+
+            errBox.classList.add('hidden');
+            errBox.textContent = '';
+
+            if (!window.loginFirebase) {
+                errBox.textContent = 'Koneksi Firebase belum siap. Coba muat ulang halaman.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Memproses...';
+
+            try {
+                const profil = await window.loginFirebase(email, password);
+                if (!profil) {
+                    throw new Error('Profil pengguna tidak ditemukan di Firestore (koleksi users).');
+                }
+                masukAplikasi({ ...profil, id: profil.uid || profil.id || email });
+            } catch (err) {
+                console.error('Login error:', err);
+                const pesanError = {
+                    'auth/invalid-credential': 'Email atau password salah.',
+                    'auth/user-not-found': 'Akun tidak ditemukan.',
+                    'auth/wrong-password': 'Password yang dimasukkan salah.',
+                    'auth/invalid-email': 'Format email tidak valid.',
+                    'auth/too-many-requests': 'Terlalu banyak percobaan login. Coba lagi nanti.'
+                };
+                errBox.textContent = pesanError[err.code] || err.message || 'Gagal masuk. Periksa kembali email dan password Anda.';
+                errBox.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Masuk ke Aplikasi';
+            }
         };
 
         // ==================== STATE APLIKASI (MODE DEMO IN-MEMORY) ====================
@@ -1361,7 +1341,7 @@
 
         // Ekspos ke global
         window.app = {
-            demoLogin, logout, navigate, toggleSidebar, closeModal,
+            masukAplikasi, logout, navigate, toggleSidebar, closeModal,
             openAkunModal, deleteAkun,
             setJadwalFilter, openJadwalModal, deleteJadwal,
             setSiswaSearch, setSiswaKelas, openSiswaModal, deleteSiswa,
