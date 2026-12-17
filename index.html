@@ -59,7 +59,6 @@
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        /* Scrollbar halus */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -182,102 +181,98 @@
             </div>
 
             <!-- Navigasi Menu -->
-        // ==================== AUTENTIKASI FIREBASE ====================
-        function masukAplikasi(user) {
-            state.currentUser = user;
-            document.getElementById('login-screen').classList.add('hidden');
-            document.getElementById('app-shell').classList.remove('hidden');
-            document.getElementById('sidebar-user-name').textContent = user.nama || user.email;
-            const initials = (user.nama || user.email || 'SG').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
-            const avatarEl = document.getElementById('sidebar-user-avatar');
-            if (avatarEl) avatarEl.textContent = initials || 'SG';
-            const roleLabel = { admin: 'Pimpinan / Admin', guru: 'Guru Mapel', walikelas: 'Wali Kelas' };
-            document.getElementById('sidebar-user-role').textContent = roleLabel[user.role] || user.role;
-            document.getElementById('today-badge').textContent = `${getHariIni()}, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}`;
-            navigate('dashboard');
-            showToast(`Selamat datang, ${user.nama || user.email}!`, 'success');
+            <nav id="sidebar-nav" class="flex-1 p-3 space-y-1 overflow-y-auto mt-2"></nav>
+
+            <!-- Tombol Logout -->
+            <div class="p-3 border-t border-sage-700/80">
+                <button onclick="window.app.logout()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-sage-200 hover:bg-red-500/20 hover:text-red-200 transition">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    <span>Keluar</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Area Konten Utama -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Topbar -->
+            <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20">
+                <div class="flex items-center gap-3">
+                    <button onclick="window.app.toggleSidebar(true)" class="lg:hidden p-2 rounded-xl hover:bg-slate-100 text-slate-600">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                    <h2 id="page-title" class="text-lg font-bold text-slate-800 truncate">Dashboard</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="today-badge" class="px-3 py-1.5 rounded-xl bg-sage-50 border border-sage-200 text-sage-700 text-xs font-semibold"></span>
+                </div>
+            </header>
+
+            <!-- Isi Halaman Dinamis -->
+            <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto"></main>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL GLOBAL ==================== -->
+    <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden fade-in">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="modal-title" class="font-bold text-slate-800">Judul Modal</h3>
+                <button onclick="window.app.closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="modal-body" class="p-5"></div>
+        </div>
+    </div>
+
+    <!-- ==================== SCRIPT UTAMA APLIKASI ==================== -->
+    <script>
+        // Konstanta Hari & Menu Navigasi
+        const HARI_LIST = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+        function getHariIni() {
+            const idx = new Date().getDay(); // 0=Minggu, 1=Senin, ...
+            if (idx >= 1 && idx <= 6) return HARI_LIST[idx - 1];
+            return 'Senin';
         }
 
-        async function logout() {
-            try {
-                if (window.logoutFirebase) {
-                    await window.logoutFirebase();
-                }
-            } catch (err) {
-                console.error('Gagal logout Firebase:', err);
-            }
-            state.currentUser = null;
-            document.getElementById('app-shell').classList.add('hidden');
-            document.getElementById('login-screen').classList.remove('hidden');
-            document.getElementById('login-password').value = '';
-            showToast('Anda telah keluar dari aplikasi.', 'info');
-        }
-
-        document.getElementById('login-form').onsubmit = async (e) => {
-            e.preventDefault();
-            const email = document.getElementById('login-email').value.trim();
-            const password = document.getElementById('login-password').value;
-            const btn = document.getElementById('btn-login-submit');
-            const errBox = document.getElementById('login-error');
-
-            errBox.classList.add('hidden');
-            errBox.textContent = '';
-
-            if (!window.loginFirebase) {
-                errBox.textContent = 'Koneksi Firebase belum siap. Coba muat ulang halaman.';
-                errBox.classList.remove('hidden');
-                return;
-            }
-
-            btn.disabled = true;
-            btn.textContent = 'Memproses...';
-
-            try {
-                const profil = await window.loginFirebase(email, password);
-                if (!profil) {
-                    throw new Error('Profil pengguna tidak ditemukan di Firestore (koleksi users).');
-                }
-                masukAplikasi({ ...profil, id: profil.uid || profil.id || email });
-            } catch (err) {
-                console.error('Login error:', err);
-                const pesanError = {
-                    'auth/invalid-credential': 'Email atau password salah.',
-                    'auth/user-not-found': 'Akun tidak ditemukan.',
-                    'auth/wrong-password': 'Password yang dimasukkan salah.',
-                    'auth/invalid-email': 'Format email tidak valid.',
-                    'auth/too-many-requests': 'Terlalu banyak percobaan login. Coba lagi nanti.'
-                };
-                errBox.textContent = pesanError[err.code] || err.message || 'Gagal masuk. Periksa kembali email dan password Anda.';
-                errBox.classList.remove('hidden');
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Masuk ke Aplikasi';
-            }
+        const MENUS = {
+            admin: [
+                { id: 'dashboard', label: 'Dashboard', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+                { id: 'akun', label: 'Manajemen Akun', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z' },
+                { id: 'jadwal', label: 'Jadwal Pelajaran', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
+                { id: 'siswa', label: 'Data Siswa', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' }
+            ],
+            guru: [
+                { id: 'dashboard', label: 'Dashboard', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+                { id: 'tp_promes', label: 'TP & Program Semester', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01' },
+                { id: 'kehadiran_mapel', label: 'Kehadiran Siswa', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
+                { id: 'nilai', label: 'Nilai Harian & Sumatif', icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' }
+            ],
+            walikelas: [
+                { id: 'dashboard', label: 'Dashboard', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+                { id: 'kehadiran_wali', label: 'Kehadiran Siswa', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' }
+            ]
         };
 
-        // ==================== STATE APLIKASI (MODE DEMO IN-MEMORY) ====================
+        // ==================== STATE APLIKASI ====================
         const state = {
             currentUser: null,
             activeMenu: 'dashboard',
             chartInstance: null,
-            // Filter Admin
             filterJadwalKelas: 'kls-7a',
             filterJadwalHari: getHariIni(),
             filterSiswaKelas: 'semua',
             searchSiswa: '',
-            // Filter Guru Mapel
             guruFilterKelas: 'kls-7a',
             guruFilterAbsenTanggal: new Date().toISOString().split('T')[0],
             jpPerMinggu: 4,
-            // Filter Wali Kelas
             waliFilterTanggal: new Date().toISOString().split('T')[0],
-            // Data Master Kelas
             kelas: [
                 { id: 'kls-7a', namaKelas: '7A', waliKelasId: 'u-w1' },
                 { id: 'kls-7b', namaKelas: '7B', waliKelasId: 'u-w2' },
                 { id: 'kls-8a', namaKelas: '8A', waliKelasId: '' }
             ],
-            // Data Pengguna / Akun
             users: [
                 { id: 'u-a1', nama: 'Drs. Hendra Wijaya', email: 'admin@sekolah.sch.id', role: 'admin', mapel: '', kelasWali: '' },
                 { id: 'u-g1', nama: 'Siti Rahmawati, S.Pd.', email: 'siti@sekolah.sch.id', role: 'guru', mapel: 'Matematika', kelasWali: '' },
@@ -286,7 +281,6 @@
                 { id: 'u-w1', nama: 'Ahmad Fauzi, S.Pd.', email: 'fauzi@sekolah.sch.id', role: 'walikelas', mapel: 'IPS', kelasWali: 'kls-7a' },
                 { id: 'u-w2', nama: 'Dewi Lestari, S.Pd.', email: 'dewi@sekolah.sch.id', role: 'walikelas', mapel: 'PKn', kelasWali: 'kls-7b' }
             ],
-            // Data Siswa
             siswa: [
                 { id: 's1', nisn: '0091234501', nama: 'Aditya Pratama', jenisKelamin: 'L', kelasId: 'kls-7a' },
                 { id: 's2', nisn: '0091234502', nama: 'Alya Nabila', jenisKelamin: 'P', kelasId: 'kls-7a' },
@@ -298,7 +292,6 @@
                 { id: 's8', nisn: '0081234508', nama: 'Gita Ramadhani', jenisKelamin: 'P', kelasId: 'kls-8a' },
                 { id: 's9', nisn: '0081234509', nama: 'Hafiz Al-Farizi', jenisKelamin: 'L', kelasId: 'kls-8a' }
             ],
-            // Data Jadwal Pelajaran
             jadwal: [
                 { id: 'j1', kelasId: 'kls-7a', hari: 'Senin', jamKe: '1-2', jamMulai: '07:30', jamSelesai: '09:00', mapel: 'Matematika', guruId: 'u-g1' },
                 { id: 'j2', kelasId: 'kls-7a', hari: 'Senin', jamKe: '3-4', jamMulai: '09:15', jamSelesai: '10:45', mapel: 'Bahasa Indonesia', guruId: 'u-g2' },
@@ -309,7 +302,6 @@
                 { id: 'j7', kelasId: 'kls-7a', hari: 'Jumat', jamKe: '1-2', jamMulai: '07:30', jamSelesai: '09:00', mapel: 'Bahasa Indonesia', guruId: 'u-g2' },
                 { id: 'j8', kelasId: 'kls-7b', hari: 'Sabtu', jamKe: '1-2', jamMulai: '07:30', jamSelesai: '09:00', mapel: 'IPA Terpadu', guruId: 'u-g3' }
             ],
-            // Data Kehadiran Bulanan (grafik)
             kehadiranBulanan: [
                 { bulan: 'Jul', persen: 96.4 },
                 { bulan: 'Agu', persen: 95.1 },
@@ -318,28 +310,24 @@
                 { bulan: 'Nov', persen: 96.9 },
                 { bulan: 'Des', persen: 98.1 }
             ],
-            // Data Tujuan Pembelajaran (TP)
             tujuanPembelajaran: [
                 { id: 'tp1', guruId: 'u-g1', kelasId: 'kls-7a', mapel: 'Matematika', kodeTP: 'TP-7.1', deskripsiTP: 'Memahami dan membandingkan bilangan bulat serta operasi hitungnya', alokasiJP: 8 },
                 { id: 'tp2', guruId: 'u-g1', kelasId: 'kls-7a', mapel: 'Matematika', kodeTP: 'TP-7.2', deskripsiTP: 'Menyelesaikan masalah kontekstual dengan bilangan rasional & pecahan', alokasiJP: 10 },
                 { id: 'tp3', guruId: 'u-g1', kelasId: 'kls-7a', mapel: 'Matematika', kodeTP: 'TP-7.3', deskripsiTP: 'Menyederhanakan dan mengoperasikan bentuk aljabar dasar', alokasiJP: 12 },
                 { id: 'tp4', guruId: 'u-g1', kelasId: 'kls-7a', mapel: 'Matematika', kodeTP: 'TP-7.4', deskripsiTP: 'Menyelesaikan persamaan linear satu variabel dalam kehidupan sehari-hari', alokasiJP: 10 }
             ],
-            // Data Absensi Mapel
             absensiMapel: [
                 { id: 'am1', tanggal: '2026-12-10', kelasId: 'kls-7a', guruId: 'u-g1', siswaId: 's1', status: 'H' },
                 { id: 'am2', tanggal: '2026-12-10', kelasId: 'kls-7a', guruId: 'u-g1', siswaId: 's2', status: 'H' },
                 { id: 'am3', tanggal: '2026-12-10', kelasId: 'kls-7a', guruId: 'u-g1', siswaId: 's3', status: 'S' },
                 { id: 'am4', tanggal: '2026-12-10', kelasId: 'kls-7a', guruId: 'u-g1', siswaId: 's4', status: 'H' }
             ],
-            // Data Absensi Harian (Wali Kelas)
             absensiHarian: [
                 { id: 'ah1', tanggal: '2026-12-16', kelasId: 'kls-7a', siswaId: 's1', status: 'H' },
                 { id: 'ah2', tanggal: '2026-12-16', kelasId: 'kls-7a', siswaId: 's2', status: 'I' },
                 { id: 'ah3', tanggal: '2026-12-16', kelasId: 'kls-7a', siswaId: 's3', status: 'H' },
                 { id: 'ah4', tanggal: '2026-12-16', kelasId: 'kls-7a', siswaId: 's4', status: 'H' }
             ],
-            // Data Nilai Harian & Sumatif Akhir
             nilai: [
                 { siswaId: 's1', kelasId: 'kls-7a', guruId: 'u-g1', mapel: 'Matematika', harian1: 88, harian2: 92, sumatif: 90 },
                 { siswaId: 's2', kelasId: 'kls-7a', guruId: 'u-g1', mapel: 'Matematika', harian1: 85, harian2: null, sumatif: 84 },
@@ -371,7 +359,7 @@
             el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold fade-in ${colors[type] || colors.info}`;
             el.textContent = msg;
             document.getElementById('toast-container').appendChild(el);
-            setTimeout(() => { el.remove(); }, 2800);
+            setTimeout(() => { el.remove(); }, 3000);
         }
 
         function openModal(title, htmlBody) {
@@ -414,36 +402,77 @@
             }
         }
 
-        // ==================== AUTENTIKASI ====================
-        function demoLogin(role) {
-            const user = state.users.find(u => u.role === role) || state.users[0];
+        // ==================== AUTENTIKASI FIREBASE ====================
+        function masukAplikasi(user) {
             state.currentUser = user;
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
-            document.getElementById('sidebar-user-name').textContent = user.nama;
-            const initials = user.nama.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+            document.getElementById('sidebar-user-name').textContent = user.nama || user.email;
+            const initials = (user.nama || user.email || 'SG').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
             const avatarEl = document.getElementById('sidebar-user-avatar');
             if (avatarEl) avatarEl.textContent = initials || 'SG';
             const roleLabel = { admin: 'Pimpinan / Admin', guru: 'Guru Mapel', walikelas: 'Wali Kelas' };
             document.getElementById('sidebar-user-role').textContent = roleLabel[user.role] || user.role;
             document.getElementById('today-badge').textContent = `${getHariIni()}, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}`;
             navigate('dashboard');
-            showToast(`Selamat datang, ${user.nama}!`, 'success');
+            showToast(`Selamat datang, ${user.nama || user.email}!`, 'success');
         }
 
-        function logout() {
+        async function logout() {
+            try {
+                if (window.logoutFirebase) {
+                    await window.logoutFirebase();
+                }
+            } catch (err) {
+                console.error('Gagal logout Firebase:', err);
+            }
             state.currentUser = null;
             document.getElementById('app-shell').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('login-password').value = '';
             showToast('Anda telah keluar dari aplikasi.', 'info');
         }
 
-        document.getElementById('login-form').onsubmit = (e) => {
+        document.getElementById('login-form').onsubmit = async (e) => {
             e.preventDefault();
-            const email = document.getElementById('login-email').value.trim().toLowerCase();
-            const found = state.users.find(u => u.email.toLowerCase() === email);
-            if (found) demoLogin(found.role);
-            else demoLogin('admin');
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const btn = document.getElementById('btn-login-submit');
+            const errBox = document.getElementById('login-error');
+
+            errBox.classList.add('hidden');
+            errBox.textContent = '';
+
+            if (!window.loginFirebase) {
+                errBox.textContent = 'Koneksi Firebase belum siap. Tunggu sebentar atau muat ulang halaman.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Memproses...';
+
+            try {
+                const profil = await window.loginFirebase(email, password);
+                if (!profil) {
+                    throw new Error('Profil pengguna tidak ditemukan di Firestore (koleksi users).');
+                }
+                masukAplikasi({ ...profil, id: profil.uid || profil.id || email });
+            } catch (err) {
+                console.error('Login error:', err);
+                const pesanError = {
+                    'auth/invalid-credential': 'Email atau password salah.',
+                    'auth/user-not-found': 'Akun tidak ditemukan.',
+                    'auth/wrong-password': 'Password yang dimasukkan salah.',
+                    'auth/invalid-email': 'Format email tidak valid.',
+                    'auth/too-many-requests': 'Terlalu banyak percobaan login. Coba lagi nanti.'
+                };
+                errBox.textContent = pesanError[err.code] || err.message || 'Gagal masuk. Periksa kembali email dan password Anda.';
+                errBox.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Masuk ke Aplikasi';
+            }
         };
 
         // ==================== NAVIGASI ====================
@@ -572,6 +601,12 @@
                     </div>
                 </div>
 
+                <!-- Grafik Kehadiran Bulanan -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm mb-6">
+                    <h3 class="font-bold text-slate-800 mb-3">Grafik Persentase Kehadiran Siswa per Bulan</h3>
+                    <div class="h-60 relative"><canvas id="chart-admin-absen"></canvas></div>
+                </div>
+
                 <!-- Guru Mengajar Hari Ini -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -668,6 +703,10 @@
                         <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
                         <input id="ak-email" type="email" required placeholder="rina@sekolah.sch.id" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
                     </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Password (min. 6 karakter)</label>
+                        <input id="ak-password" type="password" minlength="6" required placeholder="******" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                    </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-sm font-medium text-slate-700 mb-1">Role</label>
@@ -687,24 +726,32 @@
                     </div>
                 </form>
             `);
-            document.getElementById('form-akun').onsubmit = (e) => {
+            document.getElementById('form-akun').onsubmit = async (e) => {
                 e.preventDefault();
-                state.users.push({
-                    id: 'u-' + Date.now(),
-                    nama: document.getElementById('ak-nama').value.trim(),
-                    email: document.getElementById('ak-email').value.trim(),
-                    role: document.getElementById('ak-role').value,
-                    mapel: document.getElementById('ak-mapel').value.trim(),
-                    kelasWali: 'kls-7a'
-                });
-                closeModal();
-                renderManajemenAkun(document.getElementById('main-content'));
-                showToast('Akun berhasil ditambahkan.', 'success');
+                const nama = document.getElementById('ak-nama').value.trim();
+                const email = document.getElementById('ak-email').value.trim();
+                const password = document.getElementById('ak-password').value;
+                const role = document.getElementById('ak-role').value;
+                const mapel = document.getElementById('ak-mapel').value.trim();
+
+                try {
+                    let uid = 'u-' + Date.now();
+                    if (window.buatAkunBaru) {
+                        uid = await window.buatAkunBaru(email, password, nama, role, { mapel, kelasWali: 'kls-7a' });
+                    }
+                    state.users.push({ id: uid, nama, email, role, mapel, kelasWali: 'kls-7a' });
+                    closeModal();
+                    renderManajemenAkun(document.getElementById('main-content'));
+                    showToast('Akun berhasil dibuat di Firebase!', 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast(err.message || 'Gagal membuat akun di Firebase.', 'warning');
+                }
             };
         }
 
         function deleteAkun(id) {
-            confirmDialog('Hapus Akun', 'Yakin ingin menghapus akun ini?', () => {
+            confirmDialog('Hapus Akun', 'Yakin ingin menghapus akun ini dari daftar?', () => {
                 state.users = state.users.filter(u => u.id !== id);
                 renderManajemenAkun(document.getElementById('main-content'));
                 showToast('Akun berhasil dihapus.', 'info');
@@ -1423,7 +1470,7 @@
             await signOut(auth);
         };
 
-        // Ekspos ke global agar bisa dipakai oleh script UI di index.html
+        // Ekspos ke global
         window.firebaseApp = app;
         window.firebaseAuth = auth;
         window.firebaseDB = {
