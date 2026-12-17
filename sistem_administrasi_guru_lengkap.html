@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Administrasi Guru — SIM-GURU</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        sage: {
+                            50: '#f3f7f4',
+                            100: '#e2ede5',
+                            200: '#c7dbcd',
+                            300: '#9fc1aa',
+                            400: '#72a082',
+                            500: '#518264',
+                            600: '#3f684f',
+                            700: '#345340',
+                            800: '#2b4335',
+                            900: '#24372c',
+                        },
+                        brandBlue: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#2563eb',
+                            600: '#1d4ed8',
+                            700: '#1e40af',
+                        },
+                        brandOrange: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            200: '#fed7aa',
+                            300: '#fdba74',
+                            500: '#f97316',
+                            600: '#ea580c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Scrollbar halus */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+    <!-- ==================== CONTAINER TOAST NOTIFICATION ==================== -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- ==================== HALAMAN LOGIN ==================== -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-sage-100 via-sage-50 to-brandBlue-50">
+        <div class="w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden grid grid-cols-1 md:grid-cols-12 fade-in">
+            <!-- Panel Kiri: Branding Sage Green -->
+            <div class="md:col-span-5 bg-gradient-to-br from-sage-800 via-sage-700 to-sage-900 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-white/5 pointer-events-none"></div>
+                <div class="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-brandOrange-500/15 pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <div class="inline-flex items-center gap-2.5 mb-8">
+                        <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/20 shadow-sm">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-extrabold tracking-tight leading-none">SIM-GURU</h1>
+                            <p class="text-[11px] text-sage-200 mt-1">Sistem Administrasi Guru</p>
+                        </div>
+                    </div>
+
+                    <h2 class="text-2xl font-bold leading-snug mb-3">Kelola Administrasi Sekolah Lebih Cepat &amp; Terpadu</h2>
+                    <p class="text-sm text-sage-100/90 leading-relaxed mb-6">
+                        Satu platform untuk menyusun Tujuan Pembelajaran &amp; Program Semester otomatis, rekap kehadiran, serta analisis nilai siswa.
+                    </p>
+
+                    <div class="space-y-2.5 text-xs text-sage-100">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-brandOrange-500/90 text-white flex items-center justify-center shrink-0">✓</span>
+                            <span>Otomatisasi Promes dari Alokasi JP</span>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-brandBlue-500/90 text-white flex items-center justify-center shrink-0">✓</span>
+                            <span>Sinkronisasi Kehadiran &amp; Nilai Harian</span>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-white/20 text-white flex items-center justify-center shrink-0">✓</span>
+                            <span>Multi-Role: Admin, Guru Mapel &amp; Wali Kelas</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative z-10 mt-8 pt-4 border-t border-white/10 text-[11px] text-sage-200/80">
+                    Siap Integrasi Firebase &amp; GitHub Pages
+                </div>
+            </div>
+
+            <!-- Panel Kanan: Form Login -->
+            <div class="md:col-span-7 p-8 sm:p-10 flex flex-col justify-center">
+                <div class="mb-6">
+                    <h3 class="text-xl font-bold text-slate-800">Selamat Datang Kembali</h3>
+                    <p class="text-xs text-slate-500 mt-1">Silakan masuk menggunakan akun yang dibuat oleh Pimpinan/Admin.</p>
+                </div>
+
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Email Sekolah</label>
+                        <input id="login-email" type="email" value="admin@sekolah.sch.id" required
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-brandBlue-500 focus:ring-2 focus:ring-brandBlue-100 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Password</label>
+                        <input id="login-password" type="password" value="123456" required
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-brandBlue-500 focus:ring-2 focus:ring-brandBlue-100 outline-none transition">
+                    </div>
+                    <button type="submit"
+                        class="w-full py-3 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-700 text-white font-semibold text-sm shadow-md shadow-brandBlue-500/20 transition">
+                        Masuk ke Aplikasi
+                    </button>
+                </form>
+
+                <!-- Akses Cepat Demo -->
+                <div class="mt-7 pt-5 border-t border-slate-100">
+                    <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider text-center mb-3">Akses Cepat Mode Demo</p>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <button onclick="window.app.demoLogin('admin')"
+                            class="px-3 py-3 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-800 border border-sage-200 text-xs font-semibold transition flex flex-col items-center gap-1.5 shadow-sm">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sage-600"></span>
+                            Admin
+                        </button>
+                        <button onclick="window.app.demoLogin('guru')"
+                            class="px-3 py-3 rounded-xl bg-brandBlue-50 hover:bg-brandBlue-100 text-brandBlue-700 border border-brandBlue-100 text-xs font-semibold transition flex flex-col items-center gap-1.5 shadow-sm">
+                            <span class="w-2.5 h-2.5 rounded-full bg-brandBlue-600"></span>
+                            Guru Mapel
+                        </button>
+                        <button onclick="window.app.demoLogin('walikelas')"
+                            class="px-3 py-3 rounded-xl bg-brandOrange-50 hover:bg-brandOrange-100 text-brandOrange-600 border border-brandOrange-200 text-xs font-semibold transition flex flex-col items-center gap-1.5 shadow-sm">
+                            <span class="w-2.5 h-2.5 rounded-full bg-brandOrange-500"></span>
+                            Wali Kelas
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LAYOUT UTAMA APLIKASI ==================== -->
+    <div id="app-shell" class="hidden min-h-screen flex bg-slate-50">
+        <!-- Overlay Mobile Sidebar -->
+        <div id="sidebar-overlay" onclick="window.app.toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-sage-800 text-white flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
+            <!-- Brand -->
+            <div class="h-16 px-5 flex items-center justify-between border-b border-sage-700/80">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-sage-600 flex items-center justify-center font-extrabold text-sm border border-sage-500">
+                        SG
+                    </div>
+                    <div>
+                        <p class="font-bold text-sm leading-none tracking-tight">SIM-GURU</p>
+                        <p class="text-[10px] text-sage-200 mt-0.5">Administrasi Sekolah</p>
+                    </div>
+                </div>
+                <button onclick="window.app.toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-sage-700 text-sage-200">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Info User -->
+            <div class="p-3.5 mx-3 mt-4 rounded-2xl bg-sage-700/60 border border-sage-600/50 flex items-center gap-3">
+                <div id="sidebar-user-avatar" class="w-10 h-10 rounded-xl bg-sage-500 text-white font-bold text-sm flex items-center justify-center shrink-0 border border-white/15">
+                    SG
+                </div>
+                <div class="min-w-0">
+                    <p id="sidebar-user-name" class="font-semibold text-sm truncate">Nama Pengguna</p>
+                    <span id="sidebar-user-role" class="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-brandOrange-500 text-white text-[10px] font-bold uppercase tracking-wide">Role</span>
+                </div>
+            </div>
+
+            <!-- Navigasi Menu -->
+            <nav id="sidebar-nav" class="flex-1 px-3 py-4 space-y-1 overflow-y-auto"></nav>
+
+            <!-- Logout -->
+            <div class="p-3 border-t border-sage-700/80">
+                <button onclick="window.app.logout()" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-sage-100 hover:bg-red-500/20 hover:text-red-200 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    Keluar
+                </button>
+            </div>
+        </aside>
+
+        <!-- Area Konten Utama -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Topbar -->
+            <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="window.app.toggleSidebar(true)" class="lg:hidden p-2 rounded-xl hover:bg-slate-100 text-slate-600">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                    <h2 id="page-title" class="font-bold text-slate-800 text-base sm:text-lg truncate">Dashboard</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="today-badge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage-50 text-sage-700 border border-sage-200 text-xs font-semibold"></span>
+                </div>
+            </header>
+
+            <!-- Konten Dinamis -->
+            <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto fade-in"></main>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL GLOBAL ==================== -->
+    <div id="modal-backdrop" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="modal-title" class="font-bold text-slate-800">Judul Modal</h3>
+                <button onclick="window.app.closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="modal-body" class="p-6 max-h-[80vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== KONSTANTA & HELPER ====================
+        const HARI_LIST = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+        function getHariIni() {
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const name = days[new Date().getDay()];
+            return name === 'Minggu' ? 'Senin' : name;
+        }
+
+        const MENUS = {
+            admin: [
+                { id: 'dashboard', label: 'Dashboard', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+                { id: 'akun', label: 'Manajemen Akun', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z' },
+                { id: 'jadwal', label: 'Jadwal Pelajaran', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
+                { id: 'siswa', label: 'Data Siswa', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
+            ],
+            guru: [
+                { id: 'dashboard', label: 'Dashboard', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+                { id: 'tp_promes', label: 'TP & Program Semester', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01' },
+                { id: 'kehadiran_mapel', label: 'Kehadiran Siswa', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
+                { id: 'nilai', label: 'Nilai Harian & Sumatif', icon: 'M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z' },
+            ],
+            walikelas: [
+                { id: 'dashboard', label: 'Dashboard', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+                { id: 'kehadiran_wali', label: 'Kehadiran Siswa', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
+            ]
+        };
+
+        // ==================== STATE APLIKASI (MODE DEMO IN-MEMORY) ====================
+        const state = {
+            currentUser: null,
+            activeMenu: 'dashboard',
+            chartInstance: null,
+            // Filter Admin
+            filterJadwalKelas: 'kls-7a',
+            filterJadwalHari: getHariIni(),
+            filterSiswaKelas: 'semua',
+            searchSiswa: '',
+            // Filter Guru Mapel
+            guruFilterKelas: 'kls-7a',
+            guruFilterAbsenTanggal: new Date().toISOString().split('T')[0],
+            jpPerMinggu: 4,
+            // Filter Wali Kelas
+            waliFilterTanggal: new Date().toISOString().split('T')[0],
+            // Data Master Kelas
+            kelas: [
+                { id: 'kls-7a', namaKelas: '7A', waliKelasId: 'u-w1' },
+                { id: 'kls-7b', namaKelas: '7B', waliKelasId: 'u-w2' },
+                { id: 'kls-8a', namaKelas: '8A', waliKelasId: '' }
+            ],
+            // Data Pengguna / Akun
+            users: [
+                { id: 'u-a1', nama: 'Drs. Hendra Wijaya', email: 'admin@sekolah.sch.id', role: 'admin', mapel: '', kelasWali: '' },
+                { id: 'u-g1', nama: 'Siti Rahmawati, S.Pd.', email: 'siti@sekolah.sch.id', role: 'guru', mapel: 'Matematika', kelasWali: '' },
+                { id: 'u-g2', nama: 'Budi Santoso, S.Pd.', email: 'budi@sekolah.sch.id', role: 'guru', mapel: 'Bahasa Indonesia', kelasWali: '' },
+                { id: 'u-g3', nama: 'Rina Marlina, M.Pd.', email: 'rina@sekolah.sch.id', role: 'guru', mapel: 'IPA Terpadu', kelasWali: '' },
+                { id: 'u-w1', nama: 'Ahmad Fauzi, S.Pd.', email: 'fauzi@sekolah.sch.id', role: 'walikelas', mapel: 'IPS', kelasWali: 'kls-7a' },
+                { id: 'u-w2', nama: 'Dewi Lestari, S.Pd.', email: 'dewi@sekolah.sch.id', role: 'walikelas', mapel: 'PKn', kelasWali: 'kls-7b' }
+            ],
+            // Data Siswa
+            siswa: [
+                { id: 's1', nisn: '0091234501', nama: 'Aditya Pratama', jenisKelamin: 'L', kelasId: 'kls-7a' },
+                { id: 's2', nisn: '0091234502', nama: 'Alya Nabila', jenisKelamin: 'P', kelasId: 'kls-7a' },
+                { id: 's3', nisn: '0091234503', nama: 'Bagas Kurniawan', jenisKelamin: 'L', kelasId: 'kls-7a' },
+                { id: 's4', nisn: '0091234504', nama: 'Citra Maharani', jenisKelamin: 'P', kelasId: 'kls-7a' },
+                { id: 's5', nisn: '0091234505', nama: 'Dimas Saputra', jenisKelamin: 'L', kelasId: 'kls-7b' },
+                { id: 's6', nisn: '0091234506', nama: 'Eka Putri Sari', jenisKelamin: 'P', kelasId: 'kls-7b' },
+                { id: 's7', nisn: '0091234507', nama: 'Farhan Hidayat', jenisKelamin: 'L', kelasId: 'kls-7b' },
+                { id: 's8', nisn: '0081234508', nama: 'Gita Ramadhani', jenisKelamin: 'P', kelasId: 'kls-8a' },
+                { id: 's9', nisn: '0081234509', nama: 'Hafiz Al-Farizi', jenisKelamin: 'L', kelasId: 'kls-8a' }
+            ],
+            // Data Jadwal Pelajaran
+            jadwal: [
+                { id: 'j1', kelasId: 'kls-7a', hari: 'Senin', jamKe: '1-2', jamMulai: '07:30', jamSelesai: '09:00', mapel: 'Matematika', guruId: 'u-g1' },
+                { id: 'j2', kelasId: 'kls-7a', hari: 'Senin', jamKe: '3-4', jamMulai: '09:15', jamSelesai: '10:45', mapel: 'Bahasa Indonesia', guruId: 'u-g2' },
+                { id: 'j3', kelasId: 'kls-7a', hari: 'Selasa', jamKe: '1-2', jamMulai: '07:30', jamSelesai: '09:00', mapel: 'IPA Terpadu', guruId: 'u-g3' },
+                { id: 'j4', kelasId: 'kls-7a', hari: 'Rabu', jamKe: '1-2', jamMulai: '07:30', jamSelesai: '09:00', mapel: 'Matematika', guruId: 'u-g1' },
+                { id: 'j5', kelasId: 'kls-7a', hari: 'Kamis', jamKe: '1-2', jamMulai: '07:30', jamSelesai: '09:00', mapel: 'Matematika', guruId: 'u-g1' },
+                { id: 'j6', kelasId: 'kls-7b', hari: 'Kamis', jamKe: '3-4', jamMulai: '09:15', jamSelesai: '10:45', mapel: 'Matematika', guruId: 'u-g1' },
+                { id: 'j7', kelasId: 'kls-7a', hari: 'Jumat', jamKe: '1-2', jamMulai: '07:30', jamSelesai: '09:00', mapel: 'Bahasa Indonesia', guruId: 'u-g2' },
+                { id: 'j8', kelasId: 'kls-7b', hari: 'Sabtu', jamKe: '1-2', jamMulai: '07:30', jamSelesai: '09:00', mapel: 'IPA Terpadu', guruId: 'u-g3' }
+            ],
+            // Data Kehadiran Bulanan (grafik)
+            kehadiranBulanan: [
+                { bulan: 'Jul', persen: 96.4 },
+                { bulan: 'Agu', persen: 95.1 },
+                { bulan: 'Sep', persen: 97.2 },
+                { bulan: 'Okt', persen: 94.8 },
+                { bulan: 'Nov', persen: 96.9 },
+                { bulan: 'Des', persen: 98.1 }
+            ],
+            // Data Tujuan Pembelajaran (TP)
+            tujuanPembelajaran: [
+                { id: 'tp1', guruId: 'u-g1', kelasId: 'kls-7a', mapel: 'Matematika', kodeTP: 'TP-7.1', deskripsiTP: 'Memahami dan membandingkan bilangan bulat serta operasi hitungnya', alokasiJP: 8 },
+                { id: 'tp2', guruId: 'u-g1', kelasId: 'kls-7a', mapel: 'Matematika', kodeTP: 'TP-7.2', deskripsiTP: 'Menyelesaikan masalah kontekstual dengan bilangan rasional & pecahan', alokasiJP: 10 },
+                { id: 'tp3', guruId: 'u-g1', kelasId: 'kls-7a', mapel: 'Matematika', kodeTP: 'TP-7.3', deskripsiTP: 'Menyederhanakan dan mengoperasikan bentuk aljabar dasar', alokasiJP: 12 },
+                { id: 'tp4', guruId: 'u-g1', kelasId: 'kls-7a', mapel: 'Matematika', kodeTP: 'TP-7.4', deskripsiTP: 'Menyelesaikan persamaan linear satu variabel dalam kehidupan sehari-hari', alokasiJP: 10 }
+            ],
+            // Data Absensi Mapel
+            absensiMapel: [
+                { id: 'am1', tanggal: '2026-12-10', kelasId: 'kls-7a', guruId: 'u-g1', siswaId: 's1', status: 'H' },
+                { id: 'am2', tanggal: '2026-12-10', kelasId: 'kls-7a', guruId: 'u-g1', siswaId: 's2', status: 'H' },
+                { id: 'am3', tanggal: '2026-12-10', kelasId: 'kls-7a', guruId: 'u-g1', siswaId: 's3', status: 'S' },
+                { id: 'am4', tanggal: '2026-12-10', kelasId: 'kls-7a', guruId: 'u-g1', siswaId: 's4', status: 'H' }
+            ],
+            // Data Absensi Harian (Wali Kelas)
+            absensiHarian: [
+                { id: 'ah1', tanggal: '2026-12-16', kelasId: 'kls-7a', siswaId: 's1', status: 'H' },
+                { id: 'ah2', tanggal: '2026-12-16', kelasId: 'kls-7a', siswaId: 's2', status: 'I' },
+                { id: 'ah3', tanggal: '2026-12-16', kelasId: 'kls-7a', siswaId: 's3', status: 'H' },
+                { id: 'ah4', tanggal: '2026-12-16', kelasId: 'kls-7a', siswaId: 's4', status: 'H' }
+            ],
+            // Data Nilai Harian & Sumatif Akhir
+            nilai: [
+                { siswaId: 's1', kelasId: 'kls-7a', guruId: 'u-g1', mapel: 'Matematika', harian1: 88, harian2: 92, sumatif: 90 },
+                { siswaId: 's2', kelasId: 'kls-7a', guruId: 'u-g1', mapel: 'Matematika', harian1: 85, harian2: null, sumatif: 84 },
+                { siswaId: 's3', kelasId: 'kls-7a', guruId: 'u-g1', mapel: 'Matematika', harian1: null, harian2: null, sumatif: 76 },
+                { siswaId: 's4', kelasId: 'kls-7a', guruId: 'u-g1', mapel: 'Matematika', harian1: 94, harian2: 90, sumatif: 93 },
+                { siswaId: 's5', kelasId: 'kls-7b', guruId: 'u-g1', mapel: 'Matematika', harian1: 80, harian2: 78, sumatif: 82 },
+                { siswaId: 's6', kelasId: 'kls-7b', guruId: 'u-g1', mapel: 'Matematika', harian1: null, harian2: 86, sumatif: 85 },
+                { siswaId: 's7', kelasId: 'kls-7b', guruId: 'u-g1', mapel: 'Matematika', harian1: 79, harian2: 81, sumatif: 80 }
+            ]
+        };
+
+        // ==================== UTILITAS UI ====================
+        function getNamaKelas(id) {
+            const k = state.kelas.find(x => x.id === id);
+            return k ? k.namaKelas : '-';
+        }
+        function getNamaGuru(id) {
+            const u = state.users.find(x => x.id === id);
+            return u ? u.nama : '-';
+        }
+
+        function showToast(msg, type = 'success') {
+            const colors = {
+                success: 'bg-sage-700 text-white border-sage-800',
+                info: 'bg-brandBlue-600 text-white border-brandBlue-700',
+                warning: 'bg-brandOrange-500 text-white border-brandOrange-600'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold fade-in ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            document.getElementById('toast-container').appendChild(el);
+            setTimeout(() => { el.remove(); }, 2800);
+        }
+
+        function openModal(title, htmlBody) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').innerHTML = htmlBody;
+            const m = document.getElementById('modal-backdrop');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeModal() {
+            const m = document.getElementById('modal-backdrop');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function confirmDialog(title, msg, onConfirm) {
+            openModal(title, `
+                <p class="text-sm text-slate-600 mb-6">${msg}</p>
+                <div class="flex justify-end gap-2">
+                    <button onclick="window.app.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium">Batal</button>
+                    <button id="btn-confirm-yes" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">Ya, Lanjutkan</button>
+                </div>
+            `);
+            document.getElementById('btn-confirm-yes').onclick = () => {
+                closeModal();
+                onConfirm();
+            };
+        }
+
+        function toggleSidebar(open) {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // ==================== AUTENTIKASI ====================
+        function demoLogin(role) {
+            const user = state.users.find(u => u.role === role) || state.users[0];
+            state.currentUser = user;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            document.getElementById('sidebar-user-name').textContent = user.nama;
+            const initials = user.nama.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+            const avatarEl = document.getElementById('sidebar-user-avatar');
+            if (avatarEl) avatarEl.textContent = initials || 'SG';
+            const roleLabel = { admin: 'Pimpinan / Admin', guru: 'Guru Mapel', walikelas: 'Wali Kelas' };
+            document.getElementById('sidebar-user-role').textContent = roleLabel[user.role] || user.role;
+            document.getElementById('today-badge').textContent = `${getHariIni()}, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+            navigate('dashboard');
+            showToast(`Selamat datang, ${user.nama}!`, 'success');
+        }
+
+        function logout() {
+            state.currentUser = null;
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            showToast('Anda telah keluar dari aplikasi.', 'info');
+        }
+
+        document.getElementById('login-form').onsubmit = (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const found = state.users.find(u => u.email.toLowerCase() === email);
+            if (found) demoLogin(found.role);
+            else demoLogin('admin');
+        };
+
+        // ==================== NAVIGASI ====================
+        function renderSidebar() {
+            const nav = document.getElementById('sidebar-nav');
+            const items = MENUS[state.currentUser.role] || [];
+            nav.innerHTML = items.map(item => {
+                const active = state.activeMenu === item.id;
+                return `
+                    <button onclick="window.app.navigate('${item.id}')"
+                        class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${active ? 'bg-brandBlue-600 text-white shadow-sm' : 'text-sage-100 hover:bg-sage-700/70'}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="${item.icon}"></path>
+                        </svg>
+                        <span class="truncate">${item.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function navigate(menuId) {
+            state.activeMenu = menuId;
+            toggleSidebar(false);
+            renderSidebar();
+            const menuObj = (MENUS[state.currentUser.role] || []).find(m => m.id === menuId);
+            document.getElementById('page-title').textContent = menuObj ? menuObj.label : 'Dashboard';
+
+            const main = document.getElementById('main-content');
+            main.classList.remove('fade-in');
+            void main.offsetWidth;
+            main.classList.add('fade-in');
+
+            if (state.currentUser.role === 'admin') {
+                if (menuId === 'dashboard') renderAdminDashboard(main);
+                else if (menuId === 'akun') renderManajemenAkun(main);
+                else if (menuId === 'jadwal') renderJadwalPelajaran(main);
+                else if (menuId === 'siswa') renderDataSiswa(main);
+            } else if (state.currentUser.role === 'guru') {
+                if (menuId === 'dashboard') renderGuruDashboard(main);
+                else if (menuId === 'tp_promes') renderGuruTPPromes(main);
+                else if (menuId === 'kehadiran_mapel') renderGuruKehadiran(main);
+                else if (menuId === 'nilai') renderGuruNilai(main);
+            } else if (state.currentUser.role === 'walikelas') {
+                if (menuId === 'dashboard') renderWaliDashboard(main);
+                else if (menuId === 'kehadiran_wali') renderWaliKehadiran(main);
+            }
+        }
+
+        // ==================== GRAFIK HELPER ====================
+        function renderBarChart(canvasId, labels, values, labelText) {
+            const ctx = document.getElementById(canvasId);
+            if (!ctx) return;
+            if (state.chartInstance) state.chartInstance.destroy();
+            state.chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: labelText,
+                        data: values,
+                        backgroundColor: 'rgba(37, 99, 235, 0.85)',
+                        hoverBackgroundColor: '#518264',
+                        borderRadius: 8,
+                        maxBarThickness: 42
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // ==================== MODUL ADMIN 1: DASHBOARD ====================
+        function renderAdminDashboard(container) {
+            const totalGuru = state.users.filter(u => u.role === 'guru' || u.role === 'walikelas').length;
+            const hariIni = getHariIni();
+            const jadwalHariIni = state.jadwal.filter(j => j.hari === hariIni);
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Total Siswa</p>
+                            <p class="text-3xl font-extrabold text-slate-800 mt-1">${state.siswa.length}</p>
+                            <p class="text-xs text-sage-600 font-medium mt-1">Aktif semester ini</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-sage-50 text-sage-700 border border-sage-100 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Total Guru</p>
+                            <p class="text-3xl font-extrabold text-slate-800 mt-1">${totalGuru}</p>
+                            <p class="text-xs text-brandBlue-600 font-medium mt-1">Mapel &amp; Wali Kelas</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-brandBlue-50 text-brandBlue-600 border border-brandBlue-100 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Total Rombel</p>
+                            <p class="text-3xl font-extrabold text-slate-800 mt-1">${state.kelas.length}</p>
+                            <p class="text-xs text-slate-500 font-medium mt-1">Kelas terdaftar</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                        </div>
+                    </div>
+                    <div class="bg-brandOrange-50 rounded-2xl p-5 border border-brandOrange-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-brandOrange-600 uppercase">Jadwal Hari Ini</p>
+                            <p class="text-3xl font-extrabold text-slate-800 mt-1">${jadwalHariIni.length}</p>
+                            <p class="text-xs text-brandOrange-600 font-semibold mt-1">${hariIni}</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-brandOrange-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Guru Mengajar Hari Ini -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-800">Guru Mengajar Hari Ini (${hariIni})</h3>
+                            <p class="text-xs text-slate-500">Daftar jadwal aktif tiap kelas hari ini</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-brandOrange-50 text-brandOrange-600 border border-brandOrange-200 text-xs font-semibold">Live</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
+                                    <th class="px-6 py-3 font-semibold">Kelas</th>
+                                    <th class="px-6 py-3 font-semibold">Jam</th>
+                                    <th class="px-6 py-3 font-semibold">Mata Pelajaran</th>
+                                    <th class="px-6 py-3 font-semibold">Guru Pengampu</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                ${jadwalHariIni.length > 0 ? jadwalHariIni.map(j => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="px-6 py-3"><span class="px-2.5 py-1 rounded-lg bg-sage-50 text-sage-700 font-semibold text-xs">Kelas ${getNamaKelas(j.kelasId)}</span></td>
+                                        <td class="px-6 py-3 text-slate-600">Jam ${j.jamKe} (${j.jamMulai}–${j.jamSelesai})</td>
+                                        <td class="px-6 py-3 font-semibold text-slate-800">${j.mapel}</td>
+                                        <td class="px-6 py-3 text-slate-600">${getNamaGuru(j.guruId)}</td>
+                                    </tr>
+                                `).join('') : `<tr><td colspan="4" class="px-6 py-8 text-center text-slate-400">Tidak ada jadwal mengajar pada hari ${hariIni}.</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            renderBarChart(
+                'chart-admin-absen',
+                state.kehadiranBulanan.map(b => b.bulan),
+                state.kehadiranBulanan.map(b => b.persen),
+                'Kehadiran (%)'
+            );
+        }
+
+        // ==================== MODUL ADMIN 2: MANAJEMEN AKUN ====================
+        function renderManajemenAkun(container) {
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-bold text-slate-800">Manajemen Akun Guru &amp; Wali Kelas</h3>
+                            <p class="text-xs text-slate-500">Kelola akun login, role, dan mata pelajaran.</p>
+                        </div>
+                        <button onclick="window.app.openAkunModal()" class="px-4 py-2 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-700 text-white text-sm font-semibold">+ Tambah Akun</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
+                                    <th class="px-6 py-3 font-semibold">Nama</th>
+                                    <th class="px-6 py-3 font-semibold">Email</th>
+                                    <th class="px-6 py-3 font-semibold">Role</th>
+                                    <th class="px-6 py-3 font-semibold">Mapel / Kelas Wali</th>
+                                    <th class="px-6 py-3 font-semibold text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                ${state.users.map(u => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="px-6 py-3 font-semibold text-slate-800">${u.nama}</td>
+                                        <td class="px-6 py-3 text-slate-500">${u.email}</td>
+                                        <td class="px-6 py-3">
+                                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${u.role === 'admin' ? 'bg-sage-50 text-sage-700' : u.role === 'guru' ? 'bg-brandBlue-50 text-brandBlue-700' : 'bg-brandOrange-50 text-brandOrange-600'}">${u.role}</span>
+                                        </td>
+                                        <td class="px-6 py-3 text-slate-600">${u.role === 'walikelas' ? 'Wali ' + getNamaKelas(u.kelasWali) : (u.mapel || '-')}</td>
+                                        <td class="px-6 py-3 text-right">
+                                            ${u.role !== 'admin' ? `<button onclick="window.app.deleteAkun('${u.id}')" class="text-xs font-semibold text-red-600 hover:bg-red-50 px-2.5 py-1 rounded-lg">Hapus</button>` : '<span class="text-xs text-slate-400">Utama</span>'}
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openAkunModal() {
+            openModal('Tambah Akun Baru', `
+                <form id="form-akun" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap</label>
+                        <input id="ak-nama" required placeholder="Contoh: Rina Sari, S.Pd." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                        <input id="ak-email" type="email" required placeholder="rina@sekolah.sch.id" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Role</label>
+                            <select id="ak-role" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                                <option value="guru">Guru Mapel</option>
+                                <option value="walikelas">Wali Kelas</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Mata Pelajaran</label>
+                            <input id="ak-mapel" placeholder="Matematika" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="window.app.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">Batal</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-brandBlue-600 text-white text-sm font-semibold">Simpan</button>
+                    </div>
+                </form>
+            `);
+            document.getElementById('form-akun').onsubmit = (e) => {
+                e.preventDefault();
+                state.users.push({
+                    id: 'u-' + Date.now(),
+                    nama: document.getElementById('ak-nama').value.trim(),
+                    email: document.getElementById('ak-email').value.trim(),
+                    role: document.getElementById('ak-role').value,
+                    mapel: document.getElementById('ak-mapel').value.trim(),
+                    kelasWali: 'kls-7a'
+                });
+                closeModal();
+                renderManajemenAkun(document.getElementById('main-content'));
+                showToast('Akun berhasil ditambahkan.', 'success');
+            };
+        }
+
+        function deleteAkun(id) {
+            confirmDialog('Hapus Akun', 'Yakin ingin menghapus akun ini?', () => {
+                state.users = state.users.filter(u => u.id !== id);
+                renderManajemenAkun(document.getElementById('main-content'));
+                showToast('Akun berhasil dihapus.', 'info');
+            });
+        }
+
+        // ==================== MODUL ADMIN 3: JADWAL PELAJARAN ====================
+        function renderJadwalPelajaran(container) {
+            const list = state.jadwal.filter(j => j.kelasId === state.filterJadwalKelas && j.hari === state.filterJadwalHari);
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm mb-5 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-3">
+                        <select onchange="window.app.setJadwalFilter(this.value, state.filterJadwalHari)" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium">
+                            ${state.kelas.map(k => `<option value="${k.id}" ${state.filterJadwalKelas === k.id ? 'selected' : ''}>Kelas ${k.namaKelas}</option>`).join('')}
+                        </select>
+                        <select onchange="window.app.setJadwalFilter(state.filterJadwalKelas, this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium">
+                            ${HARI_LIST.map(h => `<option value="${h}" ${state.filterJadwalHari === h ? 'selected' : ''}>${h}</option>`).join('')}
+                        </select>
+                    </div>
+                    <button onclick="window.app.openJadwalModal()" class="px-4 py-2 rounded-xl bg-brandBlue-600 text-white text-sm font-semibold">+ Tambah Jadwal</button>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
+                                <th class="px-6 py-3 font-semibold">Jam Ke</th>
+                                <th class="px-6 py-3 font-semibold">Waktu</th>
+                                <th class="px-6 py-3 font-semibold">Mapel</th>
+                                <th class="px-6 py-3 font-semibold">Guru</th>
+                                <th class="px-6 py-3 font-semibold text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-sm">
+                            ${list.length > 0 ? list.map(j => `
+                                <tr class="hover:bg-slate-50">
+                                    <td class="px-6 py-3 font-semibold">${j.jamKe}</td>
+                                    <td class="px-6 py-3 text-slate-500">${j.jamMulai}–${j.jamSelesai}</td>
+                                    <td class="px-6 py-3 font-semibold text-slate-800">${j.mapel}</td>
+                                    <td class="px-6 py-3 text-slate-600">${getNamaGuru(j.guruId)}</td>
+                                    <td class="px-6 py-3 text-right"><button onclick="window.app.deleteJadwal('${j.id}')" class="text-xs font-semibold text-red-600 hover:bg-red-50 px-2.5 py-1 rounded-lg">Hapus</button></td>
+                                </tr>
+                            `).join('') : `<tr><td colspan="5" class="px-6 py-8 text-center text-slate-400">Belum ada jadwal untuk Kelas ${getNamaKelas(state.filterJadwalKelas)} hari ${state.filterJadwalHari}.</td></tr>`}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function setJadwalFilter(kls, hari) {
+            state.filterJadwalKelas = kls;
+            state.filterJadwalHari = hari;
+            renderJadwalPelajaran(document.getElementById('main-content'));
+        }
+
+        function openJadwalModal() {
+            const guruList = state.users.filter(u => u.role === 'guru');
+            openModal('Tambah Jadwal Pelajaran', `
+                <form id="form-jadwal" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-sm font-medium mb-1">Jam Ke</label><input id="jd-jam" required value="1-2" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></div>
+                        <div><label class="block text-sm font-medium mb-1">Mata Pelajaran</label><input id="jd-mapel" required placeholder="Matematika" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></div>
+                    </div>
+                    <div><label class="block text-sm font-medium mb-1">Guru Pengampu</label>
+                        <select id="jd-guru" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            ${guruList.map(g => `<option value="${g.id}">${g.nama}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="window.app.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">Batal</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-brandBlue-600 text-white text-sm font-semibold">Simpan</button>
+                    </div>
+                </form>
+            `);
+            document.getElementById('form-jadwal').onsubmit = (e) => {
+                e.preventDefault();
+                state.jadwal.push({
+                    id: 'j-' + Date.now(),
+                    kelasId: state.filterJadwalKelas,
+                    hari: state.filterJadwalHari,
+                    jamKe: document.getElementById('jd-jam').value.trim(),
+                    jamMulai: '07:30', jamSelesai: '09:00',
+                    mapel: document.getElementById('jd-mapel').value.trim(),
+                    guruId: document.getElementById('jd-guru').value
+                });
+                closeModal();
+                renderJadwalPelajaran(document.getElementById('main-content'));
+                showToast('Jadwal berhasil ditambahkan.', 'success');
+            };
+        }
+
+        function deleteJadwal(id) {
+            state.jadwal = state.jadwal.filter(j => j.id !== id);
+            renderJadwalPelajaran(document.getElementById('main-content'));
+            showToast('Jadwal dihapus.', 'info');
+        }
+
+        // ==================== MODUL ADMIN 4: DATA SISWA ====================
+        function renderDataSiswa(container) {
+            const list = state.siswa.filter(s => {
+                const matchKelas = state.filterSiswaKelas === 'semua' || s.kelasId === state.filterSiswaKelas;
+                const matchSearch = s.nama.toLowerCase().includes(state.searchSiswa.toLowerCase()) || s.nisn.includes(state.searchSiswa);
+                return matchKelas && matchSearch;
+            });
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm mb-5 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-3">
+                        <input value="${state.searchSiswa}" oninput="window.app.setSiswaSearch(this.value)" placeholder="Cari nama / NISN..." class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-brandBlue-500">
+                        <select onchange="window.app.setSiswaKelas(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium">
+                            <option value="semua">Semua Kelas</option>
+                            ${state.kelas.map(k => `<option value="${k.id}" ${state.filterSiswaKelas === k.id ? 'selected' : ''}>Kelas ${k.namaKelas}</option>`).join('')}
+                        </select>
+                    </div>
+                    <button onclick="window.app.openSiswaModal()" class="px-4 py-2 rounded-xl bg-brandBlue-600 text-white text-sm font-semibold">+ Tambah Siswa</button>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
+                                <th class="px-6 py-3 font-semibold">NISN</th>
+                                <th class="px-6 py-3 font-semibold">Nama Lengkap</th>
+                                <th class="px-6 py-3 font-semibold">L/P</th>
+                                <th class="px-6 py-3 font-semibold">Kelas</th>
+                                <th class="px-6 py-3 font-semibold text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-sm">
+                            ${list.map(s => `
+                                <tr class="hover:bg-slate-50">
+                                    <td class="px-6 py-3 font-mono text-xs text-slate-500">${s.nisn}</td>
+                                    <td class="px-6 py-3 font-semibold text-slate-800">${s.nama}</td>
+                                    <td class="px-6 py-3">${s.jenisKelamin}</td>
+                                    <td class="px-6 py-3"><span class="px-2.5 py-1 rounded-lg bg-sage-50 text-sage-700 font-semibold text-xs">${getNamaKelas(s.kelasId)}</span></td>
+                                    <td class="px-6 py-3 text-right"><button onclick="window.app.deleteSiswa('${s.id}')" class="text-xs font-semibold text-red-600 hover:bg-red-50 px-2.5 py-1 rounded-lg">Hapus</button></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function setSiswaSearch(v) { state.searchSiswa = v; renderDataSiswa(document.getElementById('main-content')); }
+        function setSiswaKelas(v) { state.filterSiswaKelas = v; renderDataSiswa(document.getElementById('main-content')); }
+        function openSiswaModal() {
+            openModal('Tambah Data Siswa', `
+                <form id="form-siswa" class="space-y-4">
+                    <div><label class="block text-sm font-medium mb-1">NISN</label><input id="sw-nisn" required placeholder="0091234599" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></div>
+                    <div><label class="block text-sm font-medium mb-1">Nama Lengkap</label><input id="sw-nama" required placeholder="Nama siswa" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-sm font-medium mb-1">Jenis Kelamin</label><select id="sw-jk" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
+                        <div><label class="block text-sm font-medium mb-1">Kelas</label><select id="sw-kls" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">${state.kelas.map(k => `<option value="${k.id}">Kelas ${k.namaKelas}</option>`).join('')}</select></div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="window.app.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">Batal</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-brandBlue-600 text-white text-sm font-semibold">Simpan</button>
+                    </div>
+                </form>
+            `);
+            document.getElementById('form-siswa').onsubmit = (e) => {
+                e.preventDefault();
+                state.siswa.push({
+                    id: 's-' + Date.now(),
+                    nisn: document.getElementById('sw-nisn').value.trim(),
+                    nama: document.getElementById('sw-nama').value.trim(),
+                    jenisKelamin: document.getElementById('sw-jk').value,
+                    kelasId: document.getElementById('sw-kls').value
+                });
+                closeModal();
+                renderDataSiswa(document.getElementById('main-content'));
+                showToast('Data siswa ditambahkan.', 'success');
+            };
+        }
+        function deleteSiswa(id) {
+            confirmDialog('Hapus Siswa', 'Yakin ingin menghapus data siswa ini?', () => {
+                state.siswa = state.siswa.filter(s => s.id !== id);
+                renderDataSiswa(document.getElementById('main-content'));
+                showToast('Siswa berhasil dihapus.', 'info');
+            });
+        }
+
+        // ==================== HELPER MODUL GURU MAPEL ====================
+        function getKelasDiajarGuru(guruId) {
+            const ids = [...new Set(state.jadwal.filter(j => j.guruId === guruId).map(j => j.kelasId))];
+            return ids.length ? state.kelas.filter(k => ids.includes(k.id)) : state.kelas.slice(0, 2);
+        }
+
+        function getDaftarBelumTugas(guruId = null) {
+            const list = [];
+            state.nilai.filter(n => !guruId || n.guruId === guruId).forEach(n => {
+                const kurang = [];
+                if (n.harian1 === null || n.harian1 === '' || isNaN(n.harian1)) kurang.push('Tugas Harian 1');
+                if (n.harian2 === null || n.harian2 === '' || isNaN(n.harian2)) kurang.push('Tugas Harian 2');
+                if (kurang.length > 0) {
+                    const s = state.siswa.find(x => x.id === n.siswaId);
+                    if (s) list.push({ nama: s.nama, nisn: s.nisn, kelasId: s.kelasId, mapel: n.mapel, tugasKurang: kurang });
+                }
+            });
+            return list;
+        }
+
+        // ==================== MODUL GURU 1: DASHBOARD ====================
+        function renderGuruDashboard(container) {
+            const guruId = state.currentUser.id;
+            const hariIni = getHariIni();
+            const kelasDiajar = getKelasDiajarGuru(guruId);
+            const jadwalTampil = state.jadwal.filter(j => j.guruId === guruId);
+            const belumTugas = getDaftarBelumTugas(guruId);
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                    ${kelasDiajar.map(k => `
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">Jumlah Siswa</p>
+                                <h4 class="text-lg font-bold text-slate-800 mt-0.5">Kelas ${k.namaKelas}</h4>
+                                <p class="text-xs text-sage-600 font-semibold mt-1">${state.currentUser.mapel || 'Mata Pelajaran'}</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-sage-50 text-sage-700 border border-sage-100 flex flex-col items-center justify-center">
+                                <span class="text-lg font-bold leading-none">${state.siswa.filter(s => s.kelasId === k.id).length}</span>
+                                <span class="text-[10px]">Siswa</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                    <div class="bg-brandOrange-50 rounded-2xl p-5 border border-brandOrange-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-brandOrange-600">Perlu Tindak Lanjut</p>
+                            <h4 class="text-lg font-bold text-slate-800 mt-0.5">Belum Tugas</h4>
+                            <p class="text-xs text-slate-600 mt-1">Dari nilai harian kosong</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-brandOrange-500 text-white flex flex-col items-center justify-center">
+                            <span class="text-lg font-bold leading-none">${belumTugas.length}</span>
+                            <span class="text-[10px]">Siswa</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Jadwal Mengajar Mingguan -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
+                    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-800">Jadwal Mengajar Mingguan</h3>
+                            <p class="text-xs text-slate-500">Jadwal hari ini (<strong class="text-brandOrange-600">${hariIni}</strong>) ditandai warna oranye.</p>
+                        </div>
+                        <button onclick="window.app.navigate('kehadiran_mapel')" class="px-3 py-1.5 rounded-xl bg-brandBlue-50 text-brandBlue-600 text-xs font-semibold">Input Kehadiran &rarr;</button>
+                    </div>
+                    <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        ${HARI_LIST.map(hari => {
+                            const items = jadwalTampil.filter(j => j.hari === hari);
+                            const isToday = hari === hariIni;
+                            return `
+                                <div class="rounded-xl p-4 border ${isToday ? 'bg-brandOrange-50/70 border-brandOrange-300 ring-1 ring-brandOrange-200' : 'bg-slate-50/70 border-slate-200'}">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="font-bold text-sm ${isToday ? 'text-brandOrange-600' : 'text-slate-700'}">${hari}</span>
+                                        ${isToday ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brandOrange-500 text-white uppercase">Hari Ini</span>` : ''}
+                                    </div>
+                                    ${items.length ? items.map(j => `
+                                        <div class="bg-white rounded-lg p-2.5 border ${isToday ? 'border-brandOrange-200' : 'border-slate-200'} mb-1.5 last:mb-0">
+                                            <div class="flex justify-between text-xs font-semibold">
+                                                <span>Kelas ${getNamaKelas(j.kelasId)}</span>
+                                                <span class="text-slate-500">Jam ${j.jamKe}</span>
+                                            </div>
+                                            <p class="text-[11px] text-slate-500">${j.mapel} • ${j.jamMulai}–${j.jamSelesai}</p>
+                                        </div>
+                                    `).join('') : `<p class="text-xs text-slate-400 italic">Tidak ada jadwal</p>`}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <!-- Daftar Siswa Belum Mengerjakan Tugas -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800">Daftar Siswa Belum Mengerjakan Tugas</h3>
+                        <button onclick="window.app.navigate('nilai')" class="text-xs font-semibold text-brandBlue-600">Lengkapi Nilai &rarr;</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
+                                    <th class="px-6 py-3 font-semibold">Nama Siswa</th>
+                                    <th class="px-6 py-3 font-semibold">Kelas</th>
+                                    <th class="px-6 py-3 font-semibold">Tugas Kurang</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                ${belumTugas.length ? belumTugas.map(i => `
+                                    <tr>
+                                        <td class="px-6 py-3 font-semibold text-slate-800">${i.nama}</td>
+                                        <td class="px-6 py-3"><span class="px-2.5 py-1 rounded-lg bg-sage-50 text-sage-700 text-xs font-semibold">${getNamaKelas(i.kelasId)}</span></td>
+                                        <td class="px-6 py-3"><div class="flex flex-wrap gap-1">${i.tugasKurang.map(t => `<span class="px-2 py-0.5 rounded bg-brandOrange-50 text-brandOrange-600 border border-brandOrange-200 text-xs font-medium">${t}</span>`).join('')}</div></td>
+                                    </tr>
+                                `).join('') : `<tr><td colspan="3" class="px-6 py-8 text-center text-emerald-600 font-medium">Semua siswa sudah mengumpulkan tugas!</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================== MODUL GURU 2: TP & PROMES OTOMATIS ====================
+        function renderGuruTPPromes(container) {
+            const tpList = state.tujuanPembelajaran.filter(t => t.kelasId === state.guruFilterKelas);
+            const totalJP = tpList.reduce((sum, t) => sum + Number(t.alokasiJP || 0), 0);
+            const bulanLabels = ['Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const totalMinggu = bulanLabels.length * 4;
+
+            let curWeek = 0;
+            const rows = tpList.map(tp => {
+                const need = Math.max(1, Math.ceil(Number(tp.alokasiJP) / state.jpPerMinggu));
+                const startWeek = curWeek;
+                const endWeek = Math.min(totalMinggu, curWeek + need);
+                curWeek = endWeek;
+                return { ...tp, startWeek, endWeek };
+            });
+
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm mb-6 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <select onchange="window.app.setGuruKelasFilter(this.value, 'tp_promes')" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium">
+                            ${state.kelas.map(k => `<option value="${k.id}" ${state.guruFilterKelas === k.id ? 'selected' : ''}>Kelas ${k.namaKelas}</option>`).join('')}
+                        </select>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold text-slate-500">JP/Minggu:</span>
+                            <input type="number" min="1" max="12" value="${state.jpPerMinggu}" onchange="window.app.setJpPerMinggu(this.value)" class="w-16 px-2 py-1.5 rounded-xl border border-slate-200 text-center text-sm font-semibold">
+                        </div>
+                        <span class="px-3 py-1.5 rounded-xl bg-sage-50 border border-sage-200 text-sage-800 text-xs font-bold">Total: ${totalJP} JP (${curWeek} Minggu)</span>
+                    </div>
+                    <button onclick="window.app.openTPModal()" class="px-4 py-2 rounded-xl bg-brandBlue-600 text-white text-sm font-semibold">+ Tambah TP</button>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
+                    <div class="px-5 py-4 border-b border-slate-100 font-bold text-slate-800">Daftar Tujuan Pembelajaran (TP)</div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase">
+                                    <th class="px-6 py-3 font-semibold">Kode</th>
+                                    <th class="px-6 py-3 font-semibold">Deskripsi</th>
+                                    <th class="px-6 py-3 font-semibold text-center">Alokasi JP</th>
+                                    <th class="px-6 py-3 font-semibold text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                ${tpList.map(tp => `
+                                    <tr>
+                                        <td class="px-6 py-3"><span class="px-2 py-1 rounded bg-brandBlue-50 text-brandBlue-700 font-semibold text-xs">${tp.kodeTP}</span></td>
+                                        <td class="px-6 py-3 text-slate-700">${tp.deskripsiTP}</td>
+                                        <td class="px-6 py-3 text-center"><input type="number" min="1" max="40" value="${tp.alokasiJP}" onchange="window.app.updateTPJP('${tp.id}', this.value)" class="w-14 px-2 py-1 rounded-lg border border-slate-200 text-center font-semibold text-sm"></td>
+                                        <td class="px-6 py-3 text-right"><button onclick="window.app.deleteTP('${tp.id}')" class="text-xs font-semibold text-red-600 hover:bg-red-50 px-2.5 py-1 rounded-lg">Hapus</button></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800">Program Semester (Promes) — Otomatis</h3>
+                        <span class="px-2.5 py-1 rounded-full bg-sage-50 text-sage-700 text-xs font-semibold">Auto-Generated</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[760px]">
+                            <thead>
+                                <tr class="bg-sage-700 text-white text-xs">
+                                    <th class="px-4 py-2 border-r border-sage-600" rowspan="2">Kode TP</th>
+                                    <th class="px-3 py-2 text-center border-r border-sage-600" rowspan="2">JP</th>
+                                    ${bulanLabels.map(b => `<th colspan="4" class="px-2 py-1 text-center border-r border-sage-600 last:border-r-0">${b}</th>`).join('')}
+                                </tr>
+                                <tr class="bg-sage-600 text-sage-100 text-[10px]">
+                                    ${bulanLabels.map(() => [1,2,3,4].map(w => `<th class="px-1 py-1 text-center border-r border-sage-500/60">M${w}</th>`).join('')).join('')}
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-xs">
+                                ${rows.map(r => `
+                                    <tr>
+                                        <td class="px-4 py-2 font-semibold border-r border-slate-100">${r.kodeTP}</td>
+                                        <td class="px-3 py-2 text-center font-bold text-sage-700 border-r border-slate-100">${r.alokasiJP}</td>
+                                        ${Array.from({ length: totalMinggu }, (_, idx) => {
+                                            const active = idx >= r.startWeek && idx < r.endWeek;
+                                            return `<td class="p-1 text-center border-r border-slate-100">${active ? `<div class="h-5 rounded bg-brandBlue-500 text-white font-bold flex items-center justify-center">✓</div>` : ''}</td>`;
+                                        }).join('')}
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function setGuruKelasFilter(k, target) { state.guruFilterKelas = k; navigate(target); }
+        function setJpPerMinggu(v) { state.jpPerMinggu = Math.max(1, parseInt(v, 10) || 4); renderGuruTPPromes(document.getElementById('main-content')); showToast('Promes diperbarui.', 'info'); }
+        function updateTPJP(id, v) { const t = state.tujuanPembelajaran.find(x => x.id === id); if (t) { t.alokasiJP = Math.max(1, parseInt(v, 10) || 1); renderGuruTPPromes(document.getElementById('main-content')); showToast('Alokasi JP diperbarui.', 'success'); } }
+        function openTPModal() {
+            openModal('Tambah Tujuan Pembelajaran', `
+                <form id="form-tp" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-sm font-medium mb-1">Kode TP</label><input id="tp-kode" required value="TP-7.${state.tujuanPembelajaran.length + 1}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></div>
+                        <div><label class="block text-sm font-medium mb-1">Alokasi JP</label><input id="tp-jp" type="number" required value="8" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></div>
+                    </div>
+                    <div><label class="block text-sm font-medium mb-1">Deskripsi</label><textarea id="tp-desc" required rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea></div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="window.app.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">Batal</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-brandBlue-600 text-white text-sm font-semibold">Simpan</button>
+                    </div>
+                </form>
+            `);
+            document.getElementById('form-tp').onsubmit = (e) => {
+                e.preventDefault();
+                state.tujuanPembelajaran.push({
+                    id: 'tp-' + Date.now(), guruId: state.currentUser.id, kelasId: state.guruFilterKelas,
+                    mapel: state.currentUser.mapel || 'Matematika', kodeTP: document.getElementById('tp-kode').value.trim(),
+                    deskripsiTP: document.getElementById('tp-desc').value.trim(), alokasiJP: Number(document.getElementById('tp-jp').value)
+                });
+                closeModal();
+                renderGuruTPPromes(document.getElementById('main-content'));
+                showToast('TP ditambahkan & Promes otomatis diupdate.', 'success');
+            };
+        }
+        function deleteTP(id) { state.tujuanPembelajaran = state.tujuanPembelajaran.filter(t => t.id !== id); renderGuruTPPromes(document.getElementById('main-content')); showToast('TP dihapus.', 'info'); }
+
+        // ==================== MODUL GURU 3: KEHADIRAN ====================
+        function renderGuruKehadiran(container) {
+            const siswaKelas = state.siswa.filter(s => s.kelasId === state.guruFilterKelas);
+            const tgl = state.guruFilterAbsenTanggal;
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm mb-6 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-3">
+                        <select onchange="window.app.setGuruKelasFilter(this.value, 'kehadiran_mapel')" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium">
+                            ${state.kelas.map(k => `<option value="${k.id}" ${state.guruFilterKelas === k.id ? 'selected' : ''}>Kelas ${k.namaKelas}</option>`).join('')}
+                        </select>
+                        <input type="date" value="${tgl}" onchange="window.app.setGuruAbsenTanggal(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium">
+                    </div>
+                    <button onclick="window.app.semuaHadirMapel()" class="px-4 py-2 rounded-xl bg-sage-600 text-white text-sm font-semibold">Tandai Semua Hadir</button>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs uppercase">
+                                <th class="px-6 py-3 font-semibold">Nama Siswa</th>
+                                <th class="px-6 py-3 font-semibold text-center">Status (${tgl})</th>
+                                <th class="px-6 py-3 font-semibold text-center">Rekap Semester</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-sm">
+                            ${siswaKelas.map(s => {
+                                const rec = state.absensiMapel.find(a => a.siswaId === s.id && a.tanggal === tgl);
+                                const cur = rec ? rec.status : 'H';
+                                const all = state.absensiMapel.filter(a => a.siswaId === s.id);
+                                const H = all.filter(a => a.status === 'H').length;
+                                const S = all.filter(a => a.status === 'S').length;
+                                const I = all.filter(a => a.status === 'I').length;
+                                const A = all.filter(a => a.status === 'A').length;
+                                const b = (c, cls) => `<button onclick="window.app.setStatusMapel('${s.id}','${c}')" class="w-8 h-8 rounded-lg text-xs font-bold border ${cur === c ? cls : 'bg-white border-slate-200 text-slate-500'}">${c}</button>`;
+                                return `
+                                    <tr>
+                                        <td class="px-6 py-3 font-semibold">${s.nama}</td>
+                                        <td class="px-6 py-3"><div class="flex justify-center gap-1.5">${b('H','bg-sage-600 text-white')}${b('S','bg-brandBlue-500 text-white')}${b('I','bg-brandOrange-500 text-white')}${b('A','bg-red-500 text-white')}</div></td>
+                                        <td class="px-6 py-3 text-center text-xs font-semibold">H:${H} S:${S} I:${I} A:${A}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+        function setGuruAbsenTanggal(t) { state.guruFilterAbsenTanggal = t; renderGuruKehadiran(document.getElementById('main-content')); }
+        function setStatusMapel(sid, st) {
+            const rec = state.absensiMapel.find(a => a.siswaId === sid && a.tanggal === state.guruFilterAbsenTanggal);
+            if (rec) rec.status = st;
+            else state.absensiMapel.push({ id: 'am-' + Date.now() + Math.random(), tanggal: state.guruFilterAbsenTanggal, kelasId: state.guruFilterKelas, guruId: state.currentUser.id, siswaId: sid, status: st });
+            renderGuruKehadiran(document.getElementById('main-content'));
+        }
+        function semuaHadirMapel() { state.siswa.filter(s => s.kelasId === state.guruFilterKelas).forEach(s => setStatusMapel(s.id, 'H')); showToast('Semua ditandai Hadir.', 'success'); }
+
+        // ==================== MODUL GURU 4: NILAI ====================
+        function renderGuruNilai(container) {
+            const siswaKelas = state.siswa.filter(s => s.kelasId === state.guruFilterKelas);
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm mb-6 flex items-center justify-between flex-wrap gap-3">
+                    <select onchange="window.app.setGuruKelasFilter(this.value, 'nilai')" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium">
+                        ${state.kelas.map(k => `<option value="${k.id}" ${state.guruFilterKelas === k.id ? 'selected' : ''}>Kelas ${k.namaKelas}</option>`).join('')}
+                    </select>
+                    <p class="text-xs text-slate-500">Kosongkan nilai harian jika belum mengumpulkan tugas.</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase">
+                                    <th class="px-6 py-3 font-semibold">Nama Siswa</th>
+                                    <th class="px-4 py-3 text-center">Harian 1</th>
+                                    <th class="px-4 py-3 text-center">Harian 2</th>
+                                    <th class="px-4 py-3 text-center">Sumatif</th>
+                                    <th class="px-4 py-3 text-center">Nilai Akhir</th>
+                                    <th class="px-6 py-3 text-right">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                ${siswaKelas.map(s => {
+                                    let rec = state.nilai.find(n => n.siswaId === s.id && n.guruId === state.currentUser.id);
+                                    if (!rec) { rec = { siswaId: s.id, kelasId: s.kelasId, guruId: state.currentUser.id, mapel: state.currentUser.mapel || 'Matematika', harian1: null, harian2: null, sumatif: null }; state.nilai.push(rec); }
+                                    const filled = [rec.harian1, rec.harian2].filter(v => v !== null && v !== '' && !isNaN(v));
+                                    const avg = filled.length ? filled.reduce((a,b) => a + Number(b), 0) / filled.length : 0;
+                                    const akhir = (rec.sumatif !== null && rec.sumatif !== '') ? Math.round(avg * 0.6 + Number(rec.sumatif) * 0.4) : Math.round(avg);
+                                    const ok = rec.harian1 !== null && rec.harian1 !== '' && rec.harian2 !== null && rec.harian2 !== '';
+                                    return `
+                                        <tr>
+                                            <td class="px-6 py-3 font-semibold">${s.nama}</td>
+                                            <td class="px-4 py-2 text-center"><input type="number" min="0" max="100" value="${rec.harian1 ?? ''}" onchange="window.app.updateNilai('${s.id}','harian1',this.value)" class="w-16 px-2 py-1 rounded-lg border text-center"></td>
+                                            <td class="px-4 py-2 text-center"><input type="number" min="0" max="100" value="${rec.harian2 ?? ''}" onchange="window.app.updateNilai('${s.id}','harian2',this.value)" class="w-16 px-2 py-1 rounded-lg border text-center"></td>
+                                            <td class="px-4 py-2 text-center"><input type="number" min="0" max="100" value="${rec.sumatif ?? ''}" onchange="window.app.updateNilai('${s.id}','sumatif',this.value)" class="w-16 px-2 py-1 rounded-lg border text-center"></td>
+                                            <td class="px-4 py-2 text-center font-bold">${akhir || '-'}</td>
+                                            <td class="px-6 py-3 text-right">${ok ? `<span class="px-2.5 py-1 rounded-full bg-sage-50 text-sage-700 text-xs font-semibold">Lengkap</span>` : `<span class="px-2.5 py-1 rounded-full bg-brandOrange-50 text-brandOrange-600 text-xs font-semibold">Belum Tugas</span>`}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+        function updateNilai(sid, field, val) {
+            const rec = state.nilai.find(n => n.siswaId === sid && n.guruId === state.currentUser.id);
+            if (rec) { rec[field] = val === '' ? null : Math.max(0, Math.min(100, Number(val))); renderGuruNilai(document.getElementById('main-content')); showToast('Nilai diperbarui.', 'success'); }
+        }
+
+        // ==================== MODUL WALI KELAS ====================
+        function renderWaliDashboard(container) {
+            const kelasId = state.currentUser.kelasWali || 'kls-7a';
+            const siswaWali = state.siswa.filter(s => s.kelasId === kelasId);
+            const belumTugas = getDaftarBelumTugas().filter(x => x.kelasId === kelasId);
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                        <p class="text-xs font-semibold text-slate-500 uppercase">Murid Perwalian</p>
+                        <p class="text-3xl font-extrabold text-slate-800 mt-1">${siswaWali.length} <span class="text-sm font-medium text-slate-500">Siswa</span></p>
+                        <p class="text-xs text-sage-600 font-semibold mt-1">Kelas ${getNamaKelas(kelasId)}</p>
+                    </div>
+                    <div class="bg-brandOrange-50 rounded-2xl p-5 border border-brandOrange-200 shadow-sm">
+                        <p class="text-xs font-semibold text-brandOrange-600 uppercase">Belum Kumpul Tugas</p>
+                        <p class="text-3xl font-extrabold text-slate-800 mt-1">${belumTugas.length}</p>
+                        <p class="text-xs text-brandOrange-600 font-medium mt-1">Terintegrasi dari Guru Mapel</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm mb-6">
+                    <h3 class="font-bold text-slate-800 mb-3">Grafik Kehadiran Kelas ${getNamaKelas(kelasId)} per Bulan</h3>
+                    <div class="h-60 relative"><canvas id="chart-wali-absen"></canvas></div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 font-bold text-slate-800">Daftar Siswa Belum Mengumpulkan Tugas</div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase">
+                                    <th class="px-6 py-3">Siswa</th>
+                                    <th class="px-6 py-3">Mapel</th>
+                                    <th class="px-6 py-3">Tugas Kurang</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                ${belumTugas.length ? belumTugas.map(i => `
+                                    <tr>
+                                        <td class="px-6 py-3 font-semibold">${i.nama}</td>
+                                        <td class="px-6 py-3 text-slate-600">${i.mapel}</td>
+                                        <td class="px-6 py-3"><span class="px-2 py-0.5 rounded bg-brandOrange-50 text-brandOrange-600 text-xs font-semibold">${i.tugasKurang.join(', ')}</span></td>
+                                    </tr>
+                                `).join('') : `<tr><td colspan="3" class="px-6 py-8 text-center text-emerald-600">Seluruh murid sudah mengumpulkan tugas.</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            renderBarChart('chart-wali-absen', state.kehadiranBulanan.map(b => b.bulan), state.kehadiranBulanan.map(b => b.persen), 'Kehadiran (%)');
+        }
+
+        function renderWaliKehadiran(container) {
+            const kelasId = state.currentUser.kelasWali || 'kls-7a';
+            const siswaWali = state.siswa.filter(s => s.kelasId === kelasId);
+            const tgl = state.waliFilterTanggal;
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm mb-6 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p class="text-xs text-slate-500">Kelas Perwalian</p>
+                        <h3 class="font-bold text-slate-800">Kelas ${getNamaKelas(kelasId)}</h3>
+                    </div>
+                    <input type="date" value="${tgl}" onchange="window.app.setWaliTanggal(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium">
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs uppercase">
+                                <th class="px-6 py-3">Nama Siswa</th>
+                                <th class="px-6 py-3 text-center">Status (${tgl})</th>
+                                <th class="px-6 py-3 text-center">Rekap Semester</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-sm">
+                            ${siswaWali.map(s => {
+                                const rec = state.absensiHarian.find(a => a.siswaId === s.id && a.tanggal === tgl);
+                                const cur = rec ? rec.status : 'H';
+                                const all = state.absensiHarian.filter(a => a.siswaId === s.id);
+                                const H = all.filter(a => a.status === 'H').length;
+                                const S = all.filter(a => a.status === 'S').length;
+                                const I = all.filter(a => a.status === 'I').length;
+                                const A = all.filter(a => a.status === 'A').length;
+                                const b = (c, cls) => `<button onclick="window.app.setStatusWali('${s.id}','${c}')" class="w-8 h-8 rounded-lg text-xs font-bold border ${cur === c ? cls : 'bg-white border-slate-200 text-slate-500'}">${c}</button>`;
+                                return `
+                                    <tr>
+                                        <td class="px-6 py-3 font-semibold">${s.nama}</td>
+                                        <td class="px-6 py-3"><div class="flex justify-center gap-1.5">${b('H','bg-sage-600 text-white')}${b('S','bg-brandBlue-500 text-white')}${b('I','bg-brandOrange-500 text-white')}${b('A','bg-red-500 text-white')}</div></td>
+                                        <td class="px-6 py-3 text-center text-xs font-semibold">H:${H} S:${S} I:${I} A:${A}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+        function setWaliTanggal(t) { state.waliFilterTanggal = t; renderWaliKehadiran(document.getElementById('main-content')); }
+        function setStatusWali(sid, st) {
+            const kelasId = state.currentUser.kelasWali || 'kls-7a';
+            const rec = state.absensiHarian.find(a => a.siswaId === sid && a.tanggal === state.waliFilterTanggal);
+            if (rec) rec.status = st;
+            else state.absensiHarian.push({ id: 'ah-' + Date.now() + Math.random(), tanggal: state.waliFilterTanggal, kelasId, siswaId: sid, status: st });
+            renderWaliKehadiran(document.getElementById('main-content'));
+        }
+
+        // Ekspos ke global
+        window.app = {
+            demoLogin, logout, navigate, toggleSidebar, closeModal,
+            openAkunModal, deleteAkun,
+            setJadwalFilter, openJadwalModal, deleteJadwal,
+            setSiswaSearch, setSiswaKelas, openSiswaModal, deleteSiswa,
+            setGuruKelasFilter, setJpPerMinggu, updateTPJP, openTPModal, deleteTP,
+            setGuruAbsenTanggal, setStatusMapel, semuaHadirMapel,
+            updateNilai,
+            setWaliTanggal, setStatusWali
+        };
+    </script>
+</body>
+</html>
