@@ -1371,58 +1371,96 @@
             setWaliTanggal, setStatusWali
         };
     </script>
+
+    <!-- ==================== INTEGRASI FIREBASE (adm-smpmuh) ==================== -->
     <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import {
-    getAuth,
-    signInWithEmailAndPassword,
-    createUserWithEmailAndPassword,
-    signOut
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import {
-    getFirestore,
-    doc, setDoc, getDoc, getDocs, collection, onSnapshot
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            getDoc,
+            getDocs,
+            addDoc,
+            updateDoc,
+            deleteDoc,
+            collection,
+            query,
+            where,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  // 1. Ganti dengan konfigurasi proyek Firebase Anda
-  const firebaseConfig = {
-    apiKey: "AIzaSyDTRIwEKZgyDLWZGA3D25zwBPV_1OAHXIc",
-    authDomain: "adm-smpmuh.firebaseapp.com",
-    projectId: "adm-smpmuh",
-    storageBucket: "adm-smpmuh.firebasestorage.app",
-    messagingSenderId: "301736028255",
-    appId: "1:301736028255:web:61ffeac7579ae884d253ea"
-  };
+        // Konfigurasi Firebase Anda (adm-smpmuh)
+        const firebaseConfig = {
+            apiKey: "AIzaSyDTRIwEKZgyDLWZGA3D25zwBPV_1OAHXIc",
+            authDomain: "adm-smpmuh.firebaseapp.com",
+            projectId: "adm-smpmuh",
+            storageBucket: "adm-smpmuh.firebasestorage.app",
+            messagingSenderId: "301736028255",
+            appId: "1:301736028255:web:61ffeac7579ae884d253ea"
+        };
 
-  // 2. Aplikasi Utama (untuk login & akses database)
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
+        // Inisialisasi Firebase Utama
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
 
-  // 3. Aplikasi Sekunder (agar Admin bisa buat akun Guru tanpa ter-logout)
-  const secondaryApp = initializeApp(firebaseConfig, "Secondary");
-  const secondaryAuth = getAuth(secondaryApp);
+        // Inisialisasi Firebase Sekunder (agar Admin bisa buat akun Guru tanpa ter-logout)
+        const secondaryApp = initializeApp(firebaseConfig, "Secondary");
+        const secondaryAuth = getAuth(secondaryApp);
 
-  // Contoh fungsi Admin membuat akun Guru/Wali Kelas baru
-  window.buatAkunBaru = async function (email, password, nama, role, extraData = {}) {
-    const userCred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
-    const uid = userCred.user.uid;
-    await setDoc(doc(db, "users", uid), {
-      uid, nama, email, role, ...extraData
-    });
-    await signOut(secondaryAuth); // Logout dari sesi sekunder saja
-    return uid;
-  };
+        // Fungsi Admin membuat akun Guru / Wali Kelas baru
+        window.buatAkunBaru = async function (email, password, nama, role, extraData = {}) {
+            const userCred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+            const uid = userCred.user.uid;
+            await setDoc(doc(db, "users", uid), {
+                uid,
+                nama,
+                email,
+                role,
+                ...extraData
+            });
+            await signOut(secondaryAuth);
+            return uid;
+        };
 
-  // Contoh fungsi Login
-  window.loginFirebase = async function (email, password) {
-    const cred = await signInWithEmailAndPassword(auth, email, password);
-    const profil = await getDoc(doc(db, "users", cred.user.uid));
-    return profil.exists() ? profil.data() : null;
-  };
+        // Fungsi Login pengguna
+        window.loginFirebase = async function (email, password) {
+            const cred = await signInWithEmailAndPassword(auth, email, password);
+            const profilSnap = await getDoc(doc(db, "users", cred.user.uid));
+            return profilSnap.exists() ? profilSnap.data() : null;
+        };
 
-  // Ekspos ke global agar bisa dipakai tombol di HTML
-  window.firebaseDB = { db, doc, setDoc, getDoc, getDocs, collection, onSnapshot };
-</script>
+        // Fungsi Logout pengguna
+        window.logoutFirebase = async function () {
+            await signOut(auth);
+        };
+
+        // Ekspos ke global agar bisa dipakai oleh script UI di index.html
+        window.firebaseApp = app;
+        window.firebaseAuth = auth;
+        window.firebaseDB = {
+            db,
+            doc,
+            setDoc,
+            getDoc,
+            getDocs,
+            addDoc,
+            updateDoc,
+            deleteDoc,
+            collection,
+            query,
+            where,
+            onSnapshot,
+            onAuthStateChanged
+        };
+    </script>
 </body>
 </html>
