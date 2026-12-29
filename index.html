@@ -460,12 +460,18 @@
             const roleLabel = { admin: 'Pimpinan / Admin', guru: 'Guru Mapel', walikelas: 'Wali Kelas' };
             document.getElementById('sidebar-user-role').textContent = roleLabel[user.role] || user.role;
             document.getElementById('today-badge').textContent = `${getHariIni()}, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+            if (window.fs && window.fs.startSync) {
+                window.fs.startSync();
+            }
             navigate('dashboard');
             showToast(`Selamat datang, ${user.nama || user.email}!`, 'success');
         }
 
         async function logout() {
             try {
+                if (window.fs && window.fs.stopSync) {
+                    window.fs.stopSync();
+                }
                 if (window.logoutFirebase) {
                     await window.logoutFirebase();
                 }
@@ -479,95 +485,48 @@
             showToast('Anda telah keluar dari aplikasi.', 'info');
         }
 
-        document.getElementById('login-form').onsubmit = async (e) => {
-            e.preventDefault();
-            const email = document.getElementById('login-email').value.trim();
-            const password = document.getElementById('login-password').value;
-            const btn = document.getElementById('btn-login-submit');
-            const errBox = document.getElementById('login-error');
-
-            errBox.classList.add('hidden');
-            errBox.textContent = '';
-
-            if (!window.loginFirebase) {
-                errBox.textContent = 'Koneksi Firebase belum siap. Tunggu sebentar atau muat ulang halaman.';
-                errBox.classList.remove('hidden');
-                return;
-            }
-
-            btn.disabled = true;
-            btn.textContent = 'Memproses...';
-
-            try {
-                const profil = await window.loginFirebase(email, password);
-                if (!profil) {
-                    throw new Error('Profil pengguna tidak ditemukan di Firestore (koleksi users).');
+        // Helper sinkronisasi Firestore (aman jika Firestore belum siap)
+        async function fsSave(colName, id, data) {
+            if (window.fs && window.fs.set) {
+                try {
+                    await window.fs.set(colName, String(id), data);
+                } catch (err) {
+                    console.error(`Gagal simpan ke ${colName}:`, err);
+                    showToast(`Gagal menyimpan ke Firestore (${colName}).`, 'warning');
+                    throw err;
                 }
-                masukAplikasi({ ...profil, id: profil.uid || profil.id || email });
-            } catch (err) {
-                const pesanError = {
-                    'auth/invalid-credential': 'Email atau password salah.',
-                    'auth/user-not-found': 'Akun tidak ditemukan.',
-                    'auth/wrong-password': 'Password yang dimasukkan salah.',
-                    'auth/invalid-email': 'Format email tidak valid.',
-                    'auth/too-many-requests': 'Terlalu banyak percobaan login. Coba lagi nanti.'
-                };
-                if (!pesanError[err.code]) {
-                    console.error('Login error:', err);
-                }
-                errBox.textContent = pesanError[err.code] || err.message || 'Gagal masuk. Periksa kembali email dan password Anda.';
-                errBox.classList.remove('hidden');
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Masuk ke Aplikasi';
             }
-        };
-
-        // ==================== NAVIGASI ====================
-        function renderSidebar() {
-            const nav = document.getElementById('sidebar-nav');
-            const items = MENUS[state.currentUser.role] || [];
-            const activeColors = ['bg-butter', 'bg-bubble', 'bg-sky', 'bg-mint'];
-            nav.innerHTML = items.map((item, idx) => {
-                const active = state.activeMenu === item.id;
-                const activeBg = activeColors[idx % activeColors.length];
-                return `
-                    <button onclick="window.app.navigate('${item.id}')"
-                        class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-extrabold transition ${active ? `${activeBg} border-[2.5px] border-ink shadow-[3px_3px_0px_#1E1B2E] text-ink -translate-y-0.5` : 'border-[2.5px] border-transparent text-ink/80 hover:bg-white hover:border-ink hover:shadow-[2.5px_2.5px_0px_#1E1B2E]'}">
-                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="${item.icon}"></path>
-                        </svg>
-                        <span class="truncate">${item.label}</span>
-                    </button>
-                `;
-            }).join('');
         }
 
-        function navigate(menuId) {
-            state.activeMenu = menuId;
-            toggleSidebar(false);
-            renderSidebar();
-            const menuObj = (MENUS[state.currentUser.role] || []).find(m => m.id === menuId);
-            document.getElementById('page-title').textContent = menuObj ? menuObj.label : 'Dashboard';
+        async function fsDelete(colName, id) {
+            if (window.fs && window.fs.remove) {
+                try {
+                    await window.fs.remove(colName, String(id));
+                } catch (err) {
+                    console.error(`Gagal hapus dari ${colName}:`, err);
+                    showToast(`Gagal menghapus dari Firestore (${colName}).`, 'warning');
+                }
+            }
+        }
 
+        // Render ulang halaman aktif tanpa menutup modal
+        function refreshCurrentView() {
+            if (!state.currentUser) return;
             const main = document.getElementById('main-content');
-            main.classList.remove('fade-in');
-            void main.offsetWidth;
-            main.classList.add('fade-in');
-
+            if (!main) return;
             if (state.currentUser.role === 'admin') {
-                if (menuId === 'dashboard') renderAdminDashboard(main);
-                else if (menuId === 'akun') renderManajemenAkun(main);
-                else if (menuId === 'jadwal') renderJadwalPelajaran(main);
-                else if (menuId === 'siswa') renderDataSiswa(main);
+                if (state.activeMenu === 'dashboard') renderAdminDashboard(main);
+                else if (state.activeMenu === 'akun') renderManajemenAkun(main);
+                else if (state.activeMenu === 'jadwal') renderJadwalPelajaran(main);
+                else if (state.activeMenu === 'siswa') renderDataSiswa(main);
             } else if (state.currentUser.role === 'guru') {
-                if (menuId === 'dashboard') renderGuruDashboard(main);
-                else if (menuId === 'tp_promes') renderGuruTPPromes(main);
-                else if (menuId === 'kehadiran_mapel') renderGuruKehadiran(main);
-                else if (menuId === 'nilai') renderGuruNilai(main);
+                if (state.activeMenu === 'dashboard') renderGuruDashboard(main);
+                else if (state.activeMenu === 'tp_promes') renderGuruTPPromes(main);
+                else if (state.activeMenu === 'kehadiran_mapel') renderGuruKehadiran(main);
+                else if (state.activeMenu === 'nilai') renderGuruNilai(main);
             } else if (state.currentUser.role === 'walikelas') {
-                if (menuId === 'dashboard') renderWaliDashboard(main);
-                else if (menuId === 'kehadiran_wali') renderWaliKehadiran(main);
+                if (state.activeMenu === 'dashboard') renderWaliDashboard(main);
+                else if (state.activeMenu === 'kehadiran_wali') renderWaliKehadiran(main);
             }
         }
 
@@ -636,7 +595,7 @@
             const jadwalHariIni = state.jadwal.filter(j => j.hari === hariIni);
             const waliKelasList = state.kelas.map(k => {
                 const wali = state.users.find(u => (u.role === 'walikelas' && (u.id === k.waliKelasId || u.kelasWali === k.id)));
-                return { namaKelas: k.namaKelas, namaWali: wali ? wali.nama : 'Belum ditentukan', nip: wali?.nip || '-' };
+                return { id: k.id, namaKelas: k.namaKelas, namaWali: wali ? wali.nama : 'Belum ditentukan', nip: wali?.nip || '-' };
             });
 
             container.innerHTML = `
@@ -708,6 +667,7 @@
                                     <th class="px-6 py-3">Kelas Perwalian</th>
                                     <th class="px-6 py-3">Nama Wali Kelas</th>
                                     <th class="px-6 py-3">NIP</th>
+                                    <th class="px-6 py-3 text-right">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y-2 divide-ink/10 text-sm font-bold">
@@ -716,8 +676,11 @@
                                         <td class="px-6 py-3"><span class="nb-pill inline-block px-2.5 py-0.5 rounded-full bg-peach text-ink text-xs font-extrabold">Kelas ${w.namaKelas}</span></td>
                                         <td class="px-6 py-3 font-extrabold text-ink">${w.namaWali}</td>
                                         <td class="px-6 py-3 font-mono text-xs text-ink/70">${w.nip}</td>
+                                        <td class="px-6 py-3 text-right">
+                                            <button onclick="window.app.deleteKelas('${w.id}')" class="nb-btn text-xs font-extrabold bg-coralLight hover:bg-coral px-3 py-1 rounded-xl">Hapus</button>
+                                        </td>
                                     </tr>
-                                `).join('') : `<tr><td colspan="3" class="px-6 py-8 text-center text-ink/55 font-bold">Belum ada kelas terdaftar. Klik "+ Tambah Kelas" untuk menambahkan. ✨</td></tr>`}
+                                `).join('') : `<tr><td colspan="4" class="px-6 py-8 text-center text-ink/55 font-bold">Belum ada kelas terdaftar. Klik "+ Tambah Kelas" untuk menambahkan. ✨</td></tr>`}
                             </tbody>
                         </table>
                     </div>
@@ -778,17 +741,31 @@
                     </div>
                 </form>
             `);
-            document.getElementById('form-kelas').onsubmit = (e) => {
+            document.getElementById('form-kelas').onsubmit = async (e) => {
                 e.preventDefault();
                 const namaKelas = document.getElementById('kl-nama').value.trim();
                 const id = 'kls-' + Date.now();
-                state.kelas.push({ id, namaKelas, waliKelasId: '' });
+                const dataKelas = { id, namaKelas, waliKelasId: '' };
+                await fsSave('kelas', id, dataKelas);
+                if (!state.kelas.some(x => x.id === id)) state.kelas.push(dataKelas);
                 if (!state.filterJadwalKelas) state.filterJadwalKelas = id;
                 if (!state.guruFilterKelas) state.guruFilterKelas = id;
                 closeModal();
                 renderAdminDashboard(document.getElementById('main-content'));
-                showToast(`Kelas ${namaKelas} berhasil ditambahkan.`, 'success');
+                showToast(`Kelas ${namaKelas} berhasil disimpan ke Firestore.`, 'success');
             };
+        }
+
+        function deleteKelas(id) {
+            const k = state.kelas.find(x => x.id === id);
+            confirmDialog('Hapus Kelas', `Yakin ingin menghapus Kelas ${k ? k.namaKelas : ''} dari Firestore?`, async () => {
+                await fsDelete('kelas', id);
+                state.kelas = state.kelas.filter(x => x.id !== id);
+                if (state.filterJadwalKelas === id) state.filterJadwalKelas = '';
+                if (state.guruFilterKelas === id) state.guruFilterKelas = '';
+                renderAdminDashboard(document.getElementById('main-content'));
+                showToast('Kelas berhasil dihapus dari Firestore.', 'info');
+            });
         }
 
         // ==================== MODUL ADMIN 2: MANAJEMEN AKUN ====================
@@ -827,7 +804,10 @@
                                         </td>
                                         <td class="px-5 py-3 text-ink/80">${u.role === 'walikelas' ? 'Wali ' + getNamaKelas(u.kelasWali) : (u.mapel || '-')}</td>
                                         <td class="px-5 py-3 text-right">
-                                            ${u.role !== 'admin' ? `<button onclick="window.app.deleteAkun('${u.id}')" class="nb-btn text-xs font-extrabold bg-coralLight hover:bg-coral px-3 py-1 rounded-xl">Hapus</button>` : '<span class="text-xs font-extrabold text-ink/40">Utama</span>'}
+                                            <div class="inline-flex items-center justify-end gap-1.5">
+                                                <button onclick="window.app.openEditAkunModal('${u.id}')" class="nb-btn text-xs font-extrabold bg-butter hover:bg-[#ffd633] px-3 py-1 rounded-xl">Edit</button>
+                                                ${u.role !== 'admin' ? `<button onclick="window.app.deleteAkun('${u.id}')" class="nb-btn text-xs font-extrabold bg-coralLight hover:bg-coral px-3 py-1 rounded-xl">Hapus</button>` : '<span class="text-xs font-extrabold text-ink/40 ml-1">Utama</span>'}
+                                            </div>
                                         </td>
                                     </tr>
                                 `).join('') : `<tr><td colspan="7" class="px-6 py-8 text-center text-ink/55 font-bold">Belum ada akun Guru atau Wali Kelas.</td></tr>`}
@@ -923,21 +903,29 @@
                     if (window.buatAkunBaru) {
                         uid = await window.buatAkunBaru(email, password, nama, role, { nip, password, mapel, kelasWali });
                     }
-                    state.users.push({ id: uid, uid, nip, nama, email, password, role, mapel, kelasWali });
+                    const newUser = { id: uid, uid, nip, nama, email, password, role, mapel, kelasWali };
+                    if (!state.users.some(u => u.id === uid)) state.users.push(newUser);
                     if (role === 'walikelas' && kelasWali) {
                         const k = state.kelas.find(x => x.id === kelasWali);
-                        if (k) k.waliKelasId = uid;
+                        if (k) {
+                            k.waliKelasId = uid;
+                            await fsSave('kelas', kelasWali, { waliKelasId: uid });
+                        }
                     }
                     closeModal();
                     renderManajemenAkun(document.getElementById('main-content'));
                     showToast(`Akun ${nama} berhasil dibuat.`, 'success');
                 } catch (err) {
-                    const pesan = {
-                        'auth/email-already-in-use': 'Email sudah terdaftar di Firebase Authentication. Gunakan email lain atau hapus akun lama di Firebase Console.',
-                        'auth/weak-password': 'Password minimal 6 karakter.',
-                        'auth/invalid-email': 'Format email tidak valid.'
-                    };
-                    errBox.textContent = pesan[err.code] || err.message || 'Gagal membuat akun baru.';
+                    const code = err?.code || '';
+                    let msg = 'Gagal membuat akun. Periksa kembali data Anda.';
+                    if (code === 'auth/email-already-in-use') {
+                        msg = 'Email sudah terdaftar di Firebase Authentication. Gunakan email lain atau hapus dulu di Firebase Console.';
+                    } else if (code === 'auth/weak-password') {
+                        msg = 'Password terlalu lemah (minimal 6 karakter).';
+                    } else if (code === 'auth/invalid-email') {
+                        msg = 'Format email tidak valid.';
+                    }
+                    errBox.textContent = msg;
                     errBox.classList.remove('hidden');
                 } finally {
                     btn.disabled = false;
@@ -946,14 +934,123 @@
             };
         }
 
+        function openEditAkunModal(id) {
+            const u = state.users.find(x => x.id === id);
+            if (!u) return;
+            const isAdmin = u.role === 'admin';
+            openModal('✏️ Edit Akun', `
+                <form id="form-edit-akun" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">NIP</label>
+                        <input id="ak-nip" value="${u.nip || ''}" placeholder="Contoh: 198501012010011001" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Nama Lengkap</label>
+                        <input id="ak-nama" value="${u.nama || ''}" required placeholder="Contoh: Budi Santoso, S.Pd" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Email (Login)</label>
+                            <input id="ak-email" type="email" value="${u.email || ''}" disabled class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-slate-200 opacity-75 cursor-not-allowed text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Password (Catatan)</label>
+                            <input id="ak-password" type="text" value="${u.password || ''}" placeholder="Tercatat di Firestore" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Role</label>
+                        <select id="ak-role" onchange="window.app.toggleRoleFields()" ${isAdmin ? 'disabled' : ''} class="nb-input w-full px-3.5 py-2.5 rounded-xl ${isAdmin ? 'bg-slate-200 opacity-75 cursor-not-allowed' : 'bg-white'} text-sm font-bold">
+                            ${isAdmin ? '<option value="admin" selected>Admin / Pimpinan</option>' : `
+                                <option value="guru" ${u.role === 'guru' ? 'selected' : ''}>Guru Mapel</option>
+                                <option value="walikelas" ${u.role === 'walikelas' ? 'selected' : ''}>Wali Kelas</option>
+                            `}
+                        </select>
+                    </div>
+                    ${isAdmin ? '' : `
+                    <div>
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Mata Pelajaran</label>
+                        <input id="ak-mapel" value="${u.mapel || ''}" placeholder="Pisahkan koma jika >1 mapel" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
+                    </div>
+                    <div id="ak-kelas-wrap" class="${u.role === 'walikelas' ? '' : 'hidden'}">
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Kelas Perwalian</label>
+                        <select id="ak-kelas-wali" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
+                            <option value="">-- Pilih Kelas --</option>
+                            ${state.kelas.map(k => `<option value="${k.id}" ${u.kelasWali === k.id ? 'selected' : ''}>Kelas ${k.namaKelas}</option>`).join('')}
+                        </select>
+                    </div>
+                    `}
+                    <p id="ak-edit-error" class="hidden text-xs font-extrabold text-ink bg-coralLight border-2 border-ink shadow-[2px_2px_0px_#1E1B2E] rounded-xl px-3 py-2"></p>
+                    <div class="flex justify-end gap-2.5 pt-2">
+                        <button type="button" onclick="window.app.closeModal()" class="nb-btn px-4 py-2 rounded-xl bg-white text-sm font-extrabold">Batal</button>
+                        <button id="btn-update-akun" type="submit" class="nb-btn px-4 py-2 rounded-xl bg-butter hover:bg-[#ffd633] disabled:opacity-60 text-ink text-sm font-extrabold">Simpan Perubahan</button>
+                    </div>
+                </form>
+            `);
+            if (!isAdmin) toggleRoleFields();
+
+            document.getElementById('form-edit-akun').onsubmit = async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('btn-update-akun');
+                const errBox = document.getElementById('ak-edit-error');
+                errBox.classList.add('hidden');
+
+                const nip = document.getElementById('ak-nip').value.trim();
+                const nama = document.getElementById('ak-nama').value.trim();
+                const password = document.getElementById('ak-password').value;
+                const role = isAdmin ? 'admin' : document.getElementById('ak-role').value;
+                const mapel = (!isAdmin && role === 'guru') ? document.getElementById('ak-mapel').value.trim() : '';
+                const kelasWali = (!isAdmin && role === 'walikelas') ? document.getElementById('ak-kelas-wali').value : '';
+
+                btn.disabled = true;
+                btn.textContent = 'Menyimpan...';
+
+                try {
+                    const updatedData = { nip, nama, password, role, mapel, kelasWali };
+                    await fsSave('users', id, updatedData);
+                    Object.assign(u, updatedData);
+
+                    if (!isAdmin) {
+                        for (const k of state.kelas) {
+                            if (k.waliKelasId === id && k.id !== kelasWali) {
+                                k.waliKelasId = '';
+                                await fsSave('kelas', k.id, { waliKelasId: '' });
+                            }
+                        }
+                        if (role === 'walikelas' && kelasWali) {
+                            const k = state.kelas.find(x => x.id === kelasWali);
+                            if (k) {
+                                k.waliKelasId = id;
+                                await fsSave('kelas', kelasWali, { waliKelasId: id });
+                            }
+                        }
+                    }
+
+                    closeModal();
+                    renderManajemenAkun(document.getElementById('main-content'));
+                    showToast(`Akun ${nama} berhasil diperbarui.`, 'success');
+                } catch (err) {
+                    errBox.textContent = 'Gagal memperbarui akun di Firestore.';
+                    errBox.classList.remove('hidden');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'Simpan Perubahan';
+                }
+            };
+        }
+
         function deleteAkun(id) {
-            confirmDialog('Hapus Akun', 'Yakin ingin menghapus akun ini dari daftar aplikasi?', () => {
+            confirmDialog('Hapus Akun', 'Yakin ingin menghapus akun ini dari Firestore dan daftar aplikasi?', async () => {
+                await fsDelete('users', id);
                 state.users = state.users.filter(u => u.id !== id);
-                state.kelas.forEach(k => {
-                    if (k.waliKelasId === id) k.waliKelasId = '';
-                });
+                for (const k of state.kelas) {
+                    if (k.waliKelasId === id) {
+                        k.waliKelasId = '';
+                        await fsSave('kelas', k.id, { waliKelasId: '' });
+                    }
+                }
                 renderManajemenAkun(document.getElementById('main-content'));
-                showToast('Akun berhasil dihapus dari daftar.', 'info');
+                showToast('Akun berhasil dihapus dari Firestore.', 'info');
             });
         }
 
@@ -1088,14 +1185,14 @@
                 </form>
             `);
             updateMapelByGuru();
-            document.getElementById('form-jadwal').onsubmit = (e) => {
+            document.getElementById('form-jadwal').onsubmit = async (e) => {
                 e.preventDefault();
                 const mapel = document.getElementById('jd-mapel').value;
                 if (!mapel) {
                     showToast('Pilih guru yang memiliki mata pelajaran.', 'warning');
                     return;
                 }
-                state.jadwal.push({
+                const jd = {
                     id: 'jd-' + Date.now(),
                     guruId: document.getElementById('jd-guru').value,
                     mapel,
@@ -1104,18 +1201,21 @@
                     jamKe: document.getElementById('jd-jamke').value,
                     jamMulai: document.getElementById('jd-mulai').value,
                     jamSelesai: document.getElementById('jd-selesai').value
-                });
+                };
+                await fsSave('jadwal', jd.id, jd);
+                if (!state.jadwal.some(j => j.id === jd.id)) state.jadwal.push(jd);
                 closeModal();
                 renderJadwalPelajaran(document.getElementById('main-content'));
-                showToast('Jadwal pelajaran berhasil ditambahkan.', 'success');
+                showToast('Jadwal pelajaran berhasil disimpan ke Firestore.', 'success');
             };
         }
 
         function deleteJadwal(id) {
-            confirmDialog('Hapus Jadwal', 'Yakin ingin menghapus jadwal pelajaran ini?', () => {
+            confirmDialog('Hapus Jadwal', 'Yakin ingin menghapus jadwal pelajaran ini dari Firestore?', async () => {
+                await fsDelete('jadwal', id);
                 state.jadwal = state.jadwal.filter(j => j.id !== id);
                 renderJadwalPelajaran(document.getElementById('main-content'));
-                showToast('Jadwal pelajaran dihapus.', 'info');
+                showToast('Jadwal pelajaran dihapus dari Firestore.', 'info');
             });
         }
 
@@ -1183,7 +1283,10 @@
                                         </td>
                                         <td class="px-5 py-3"><span class="nb-pill inline-block px-2.5 py-0.5 rounded-full bg-mint text-ink text-xs font-extrabold">Kelas ${getNamaKelas(s.kelasId)}</span></td>
                                         <td class="px-5 py-3 text-right">
-                                            <button onclick="window.app.deleteSiswa('${s.id}')" class="nb-btn text-xs font-extrabold bg-coralLight hover:bg-coral px-3 py-1 rounded-xl">Hapus</button>
+                                            <div class="inline-flex items-center justify-end gap-1.5">
+                                                <button onclick="window.app.openEditSiswaModal('${s.id}')" class="nb-btn text-xs font-extrabold bg-butter hover:bg-[#ffd633] px-3 py-1 rounded-xl">Edit</button>
+                                                <button onclick="window.app.deleteSiswa('${s.id}')" class="nb-btn text-xs font-extrabold bg-coralLight hover:bg-coral px-3 py-1 rounded-xl">Hapus</button>
+                                            </div>
                                         </td>
                                     </tr>
                                 `).join('') : `<tr><td colspan="6" class="px-6 py-8 text-center text-ink/55 font-bold">Belum ada data siswa. Tambahkan manual atau gunakan fitur Upload Excel. ✨</td></tr>`}
@@ -1237,7 +1340,7 @@
                     </div>
                 </form>
             `);
-            document.getElementById('form-siswa').onsubmit = (e) => {
+            document.getElementById('form-siswa').onsubmit = async (e) => {
                 e.preventDefault();
                 const nisn = document.getElementById('sw-nisn').value.trim();
                 const nama = document.getElementById('sw-nama').value.trim();
@@ -1247,23 +1350,87 @@
                 let kelasObj = state.kelas.find(k => k.namaKelas.toLowerCase() === namaKelasInput.toLowerCase());
                 if (!kelasObj) {
                     kelasObj = { id: 'kls-' + Date.now(), namaKelas: namaKelasInput, waliKelasId: '' };
-                    state.kelas.push(kelasObj);
+                    await fsSave('kelas', kelasObj.id, kelasObj);
+                    if (!state.kelas.some(k => k.id === kelasObj.id)) state.kelas.push(kelasObj);
                     if (!state.filterJadwalKelas) state.filterJadwalKelas = kelasObj.id;
                     if (!state.guruFilterKelas) state.guruFilterKelas = kelasObj.id;
                 }
 
-                state.siswa.push({ id: 'sw-' + Date.now(), nisn, nama, jenisKelamin, kelasId: kelasObj.id });
+                const sw = { id: 'sw-' + Date.now(), nisn, nama, jenisKelamin, kelasId: kelasObj.id };
+                await fsSave('siswa', sw.id, sw);
+                if (!state.siswa.some(s => s.id === sw.id)) state.siswa.push(sw);
                 closeModal();
                 renderDataSiswa(document.getElementById('main-content'));
-                showToast(`Siswa ${nama} berhasil ditambahkan.`, 'success');
+                showToast(`Siswa ${nama} berhasil disimpan ke Firestore.`, 'success');
+            };
+        }
+
+        function openEditSiswaModal(id) {
+            const s = state.siswa.find(x => x.id === id);
+            if (!s) return;
+            const currentKelasNama = getNamaKelas(s.kelasId);
+            openModal('✏️ Edit Data Siswa', `
+                <form id="form-edit-siswa" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">NISN</label>
+                        <input id="sw-nisn" value="${s.nisn || ''}" required placeholder="Contoh: 0091234567" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Nama Lengkap</label>
+                        <input id="sw-nama" value="${s.nama || ''}" required placeholder="Contoh: Ahmad Fauzan" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Jenis Kelamin</label>
+                            <select id="sw-jk" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
+                                <option value="L" ${s.jenisKelamin === 'L' ? 'selected' : ''}>Laki-laki (L)</option>
+                                <option value="P" ${s.jenisKelamin === 'P' ? 'selected' : ''}>Perempuan (P)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Kelas / Rombel</label>
+                            <input id="sw-kelas" list="daftar-kelas-siswa" value="${currentKelasNama !== '-' ? currentKelasNama : ''}" required placeholder="Ketik / pilih (7A)" class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">
+                            <datalist id="daftar-kelas-siswa">
+                                ${state.kelas.map(k => `<option value="${k.namaKelas}">`).join('')}
+                            </datalist>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2.5 pt-2">
+                        <button type="button" onclick="window.app.closeModal()" class="nb-btn px-4 py-2 rounded-xl bg-white text-sm font-extrabold">Batal</button>
+                        <button type="submit" class="nb-btn px-4 py-2 rounded-xl bg-butter hover:bg-[#ffd633] text-ink text-sm font-extrabold">Simpan Perubahan</button>
+                    </div>
+                </form>
+            `);
+            document.getElementById('form-edit-siswa').onsubmit = async (e) => {
+                e.preventDefault();
+                const nisn = document.getElementById('sw-nisn').value.trim();
+                const nama = document.getElementById('sw-nama').value.trim();
+                const jenisKelamin = document.getElementById('sw-jk').value;
+                const namaKelasInput = document.getElementById('sw-kelas').value.trim();
+
+                let kelasObj = state.kelas.find(k => k.namaKelas.toLowerCase() === namaKelasInput.toLowerCase());
+                if (!kelasObj) {
+                    kelasObj = { id: 'kls-' + Date.now(), namaKelas: namaKelasInput, waliKelasId: '' };
+                    await fsSave('kelas', kelasObj.id, kelasObj);
+                    if (!state.kelas.some(k => k.id === kelasObj.id)) state.kelas.push(kelasObj);
+                }
+
+                const updatedData = { nisn, nama, jenisKelamin, kelasId: kelasObj.id };
+                await fsSave('siswa', id, updatedData);
+                Object.assign(s, updatedData);
+
+                closeModal();
+                renderDataSiswa(document.getElementById('main-content'));
+                showToast(`Data siswa ${nama} berhasil diperbarui.`, 'success');
             };
         }
 
         function deleteSiswa(id) {
-            confirmDialog('Hapus Siswa', 'Yakin ingin menghapus data siswa ini?', () => {
+            confirmDialog('Hapus Siswa', 'Yakin ingin menghapus data siswa ini dari Firestore?', async () => {
+                await fsDelete('siswa', id);
                 state.siswa = state.siswa.filter(s => s.id !== id);
                 renderDataSiswa(document.getElementById('main-content'));
-                showToast('Data siswa berhasil dihapus.', 'info');
+                showToast('Data siswa berhasil dihapus dari Firestore.', 'info');
             });
         }
 
@@ -1292,7 +1459,7 @@
                 return;
             }
             const reader = new FileReader();
-            reader.onload = (e) => {
+            reader.onload = async (e) => {
                 try {
                     const data = new Uint8Array(e.target.result);
                     const wb = XLSX.read(data, { type: 'array' });
@@ -1301,6 +1468,8 @@
 
                     let added = 0;
                     let skipped = 0;
+                    const kelasPromises = [];
+                    const siswaPromises = [];
 
                     rows.forEach((row, idx) => {
                         const nisn = String(row['NISN'] || row['nisn'] || '').trim();
@@ -1322,25 +1491,31 @@
                         if (!kelasObj) {
                             kelasObj = { id: 'kls-' + Date.now() + '-' + idx, namaKelas: namaKelasInput, waliKelasId: '' };
                             state.kelas.push(kelasObj);
+                            kelasPromises.push(fsSave('kelas', kelasObj.id, kelasObj));
                             if (!state.filterJadwalKelas) state.filterJadwalKelas = kelasObj.id;
                             if (!state.guruFilterKelas) state.guruFilterKelas = kelasObj.id;
                         }
 
-                        state.siswa.push({
+                        const sw = {
                             id: 'sw-' + Date.now() + '-' + idx,
                             nisn,
                             nama,
                             jenisKelamin,
                             kelasId: kelasObj.id
-                        });
+                        };
+                        state.siswa.push(sw);
+                        siswaPromises.push(fsSave('siswa', sw.id, sw));
                         added++;
                     });
 
+                    showToast(`Menyimpan ${added} siswa ke Firestore...`, 'info');
+                    await Promise.all([...kelasPromises, ...siswaPromises]);
+
                     renderDataSiswa(document.getElementById('main-content'));
-                    showToast(`Berhasil mengimpor ${added} siswa${skipped ? `, ${skipped} dilewati` : ''}.`, 'success');
+                    showToast(`Berhasil menyimpan ${added} siswa ke Firestore${skipped ? `, ${skipped} dilewati` : ''}.`, 'success');
                 } catch (err) {
-                    console.error('Gagal membaca file Excel:', err);
-                    showToast('Format file Excel tidak valid.', 'warning');
+                    console.error('Gagal membaca/menyimpan file Excel:', err);
+                    showToast('Gagal mengimpor file Excel ke Firestore.', 'warning');
                 } finally {
                     event.target.value = '';
                 }
@@ -1358,7 +1533,7 @@
             for (let d = 1; d <= totalDays; d++) {
                 const dateObj = new Date(year, month - 1, d);
                 const dayIdx = dateObj.getDay();
-                if (dayIdx === 0) continue; // Lewati hari Minggu
+                if (dayIdx === 0) continue;
                 const hari = namaHariMap[dayIdx];
                 const iso = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
                 if (filterTanggal && iso !== filterTanggal) continue;
@@ -1462,7 +1637,6 @@
             const totalJP = listTP.reduce((sum, t) => sum + Number(t.alokasiJP || 0), 0);
             const totalMinggu = Math.max(1, Math.ceil(totalJP / Math.max(1, state.jpPerMinggu)));
 
-            // Hitung alokasi minggu tiap TP untuk tabel Promes otomatis
             let currentWeek = 1;
             let sisaDiMinggu = state.jpPerMinggu;
             const promesRows = listTP.map(tp => {
@@ -1570,10 +1744,11 @@
             renderGuruTPPromes(document.getElementById('main-content'));
         }
 
-        function updateTPJP(id, val) {
+        async function updateTPJP(id, val) {
             const tp = state.tujuanPembelajaran.find(t => t.id === id);
             if (tp) {
                 tp.alokasiJP = Math.max(1, Number(val) || 1);
+                await fsSave('tujuanPembelajaran', tp.id, { alokasiJP: tp.alokasiJP });
                 renderGuruTPPromes(document.getElementById('main-content'));
                 showToast('Alokasi JP diperbarui & Promes disesuaikan.', 'success');
             }
@@ -1601,9 +1776,9 @@
                     </div>
                 </form>
             `);
-            document.getElementById('form-tp').onsubmit = (e) => {
+            document.getElementById('form-tp').onsubmit = async (e) => {
                 e.preventDefault();
-                state.tujuanPembelajaran.push({
+                const tp = {
                     id: 'tp-' + Date.now(),
                     guruId: state.currentUser.id,
                     kelasId,
@@ -1611,19 +1786,32 @@
                     kodeTP: document.getElementById('tp-kode').value.trim(),
                     deskripsiTP: document.getElementById('tp-desc').value.trim(),
                     alokasiJP: Number(document.getElementById('tp-jp').value) || 1
-                });
+                };
+                await fsSave('tujuanPembelajaran', tp.id, tp);
+                if (!state.tujuanPembelajaran.some(t => t.id === tp.id)) state.tujuanPembelajaran.push(tp);
                 closeModal();
                 renderGuruTPPromes(document.getElementById('main-content'));
-                showToast('Tujuan Pembelajaran ditambahkan.', 'success');
+                showToast('Tujuan Pembelajaran disimpan ke Firestore.', 'success');
             };
         }
 
         function deleteTP(id) {
-            confirmDialog('Hapus TP', 'Yakin ingin menghapus Tujuan Pembelajaran ini?', () => {
+            confirmDialog('Hapus TP', 'Yakin ingin menghapus Tujuan Pembelajaran ini dari Firestore?', async () => {
+                await fsDelete('tujuanPembelajaran', id);
                 state.tujuanPembelajaran = state.tujuanPembelajaran.filter(t => t.id !== id);
                 renderGuruTPPromes(document.getElementById('main-content'));
-                showToast('TP berhasil dihapus.', 'info');
+                showToast('TP berhasil dihapus dari Firestore.', 'info');
             });
+        }
+
+        // ==================== MODUL GURU MAPEL: KEHADIRAN ====================
+        function setGuruAbsenBulan(val) {
+            state.guruFilterAbsenBulan = val;
+            renderGuruKehadiran(document.getElementById('main-content'));
+        }
+        function setGuruAbsenTanggal(val) {
+            state.guruFilterAbsenTanggal = val;
+            renderGuruKehadiran(document.getElementById('main-content'));
         }
 
         function renderGuruKehadiran(container) {
@@ -1707,12 +1895,12 @@
                                     <th class="px-4 py-3 text-center">I</th>
                                     <th class="px-4 py-3 text-center">S</th>
                                     <th class="px-4 py-3 text-center">A</th>
-                                    <th class="px-6 py-3 text-center">Persentase</th>
+                                    <th class="px-4 py-3 text-center">% Hadir</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y-2 divide-ink/10 text-sm font-bold">
                                 ${siswaKelas.length ? siswaKelas.map(s => {
-                                    const all = state.absensiMapel.filter(a => a.siswaId === s.id && a.kelasId === kelasId && a.tanggal.startsWith(state.guruFilterAbsenBulan));
+                                    const all = state.absensiMapel.filter(a => a.siswaId === s.id && a.kelasId === kelasId && a.guruId === state.currentUser.id && a.tanggal.startsWith(state.guruFilterAbsenBulan));
                                     const H = all.filter(a => a.status === 'H').length;
                                     const I = all.filter(a => a.status === 'I').length;
                                     const S = all.filter(a => a.status === 'S').length;
@@ -1721,16 +1909,16 @@
                                     const pct = total ? Math.round((H / total) * 100) : 0;
                                     return `
                                         <tr class="hover:bg-mintLight/40 transition">
-                                            <td class="px-6 py-3 font-mono text-xs text-ink/70">${s.nisn}</td>
+                                            <td class="px-6 py-3 font-mono text-xs text-ink/70">${s.nisn || '-'}</td>
                                             <td class="px-6 py-3 font-extrabold text-ink">${s.nama}</td>
-                                            <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-lg bg-mint border border-ink font-extrabold text-xs">${H}</span></td>
-                                            <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-lg bg-butter border border-ink font-extrabold text-xs">${I}</span></td>
-                                            <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-lg bg-sky border border-ink font-extrabold text-xs">${S}</span></td>
-                                            <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-lg bg-coral border border-ink font-extrabold text-xs">${A}</span></td>
-                                            <td class="px-6 py-3 text-center"><span class="nb-pill inline-block px-2.5 py-0.5 rounded-full bg-white text-xs font-extrabold">${pct}%</span></td>
+                                            <td class="px-4 py-3 text-center"><span class="nb-pill inline-block min-w-[28px] px-2 py-0.5 rounded-full bg-mint text-xs font-extrabold">${H}</span></td>
+                                            <td class="px-4 py-3 text-center"><span class="nb-pill inline-block min-w-[28px] px-2 py-0.5 rounded-full bg-butter text-xs font-extrabold">${I}</span></td>
+                                            <td class="px-4 py-3 text-center"><span class="nb-pill inline-block min-w-[28px] px-2 py-0.5 rounded-full bg-sky text-xs font-extrabold">${S}</span></td>
+                                            <td class="px-4 py-3 text-center"><span class="nb-pill inline-block min-w-[28px] px-2 py-0.5 rounded-full bg-coral text-xs font-extrabold">${A}</span></td>
+                                            <td class="px-4 py-3 text-center font-extrabold">${pct}%</td>
                                         </tr>
                                     `;
-                                }).join('') : `<tr><td colspan="7" class="px-6 py-8 text-center text-ink/55 font-bold">Belum ada data rekap.</td></tr>`}
+                                }).join('') : `<tr><td colspan="7" class="px-6 py-8 text-center text-ink/55 font-bold">Belum ada data rekapitulasi.</td></tr>`}
                             </tbody>
                         </table>
                     </div>
@@ -1738,44 +1926,41 @@
             `;
         }
 
-        function setGuruAbsenBulan(b) {
-            state.guruFilterAbsenBulan = b;
-            state.guruFilterAbsenTanggal = '';
-            renderGuruKehadiran(document.getElementById('main-content'));
-        }
-
-        function setGuruAbsenTanggal(t) {
-            state.guruFilterAbsenTanggal = t;
-            if (t) state.guruFilterAbsenBulan = t.slice(0, 7);
-            renderGuruKehadiran(document.getElementById('main-content'));
-        }
-
-        function setStatusMapel(sid, tgl, st) {
+        async function setStatusMapel(sid, tgl, st) {
             const kelasId = state.guruFilterKelas || (state.kelas[0]?.id || '');
             const idx = state.absensiMapel.findIndex(a => a.siswaId === sid && a.tanggal === tgl && a.kelasId === kelasId && a.guruId === state.currentUser.id);
+            const docId = idx > -1 ? state.absensiMapel[idx].id : `am_${kelasId}_${state.currentUser.id}_${sid}_${tgl}`;
             if (!st) {
                 if (idx > -1) state.absensiMapel.splice(idx, 1);
-            } else if (idx > -1) {
-                state.absensiMapel[idx].status = st;
+                await fsDelete('absensiMapel', docId);
             } else {
-                state.absensiMapel.push({ id: 'am-' + Date.now() + Math.random(), tanggal: tgl, kelasId, guruId: state.currentUser.id, siswaId: sid, status: st });
+                const rec = { id: docId, tanggal: tgl, kelasId, guruId: state.currentUser.id, siswaId: sid, status: st };
+                if (idx > -1) state.absensiMapel[idx] = rec;
+                else state.absensiMapel.push(rec);
+                await fsSave('absensiMapel', docId, rec);
             }
             renderGuruKehadiran(document.getElementById('main-content'));
         }
 
-        function semuaHadirMapel() {
+        async function semuaHadirMapel() {
             const kelasId = state.guruFilterKelas || (state.kelas[0]?.id || '');
             const tgl = state.guruFilterAbsenTanggal || new Date().toISOString().slice(0, 10);
             const siswaKelas = state.siswa.filter(s => s.kelasId === kelasId);
+            const ops = [];
             siswaKelas.forEach(s => {
                 const idx = state.absensiMapel.findIndex(a => a.siswaId === s.id && a.tanggal === tgl && a.kelasId === kelasId && a.guruId === state.currentUser.id);
-                if (idx > -1) state.absensiMapel[idx].status = 'H';
-                else state.absensiMapel.push({ id: 'am-' + Date.now() + Math.random(), tanggal: tgl, kelasId, guruId: state.currentUser.id, siswaId: s.id, status: 'H' });
+                const docId = idx > -1 ? state.absensiMapel[idx].id : `am_${kelasId}_${state.currentUser.id}_${s.id}_${tgl}`;
+                const rec = { id: docId, tanggal: tgl, kelasId, guruId: state.currentUser.id, siswaId: s.id, status: 'H' };
+                if (idx > -1) state.absensiMapel[idx] = rec;
+                else state.absensiMapel.push(rec);
+                ops.push(fsSave('absensiMapel', docId, rec));
             });
+            await Promise.all(ops);
             renderGuruKehadiran(document.getElementById('main-content'));
             showToast(`Semua siswa ditandai Hadir pada ${tgl}.`, 'success');
         }
 
+        // ==================== MODUL GURU MAPEL: NILAI ====================
         function renderGuruNilai(container) {
             const kelasId = state.guruFilterKelas || (state.kelas[0]?.id || '');
             const siswaKelas = state.siswa.filter(s => s.kelasId === kelasId);
@@ -1812,7 +1997,7 @@
                                 ${siswaKelas.length ? siswaKelas.map(s => {
                                     let rec = state.nilai.find(n => n.siswaId === s.id && n.guruId === state.currentUser.id);
                                     if (!rec) {
-                                        rec = { siswaId: s.id, guruId: state.currentUser.id, skorTugas: {}, sumatif: null };
+                                        rec = { id: `${s.id}_${state.currentUser.id}`, siswaId: s.id, guruId: state.currentUser.id, skorTugas: {}, sumatif: null };
                                         state.nilai.push(rec);
                                     }
                                     const filled = tugasKelas.map(t => rec.skorTugas?.[t.id]).filter(v => v !== undefined && v !== null && v !== '' && !isNaN(v));
@@ -1876,9 +2061,9 @@
                     </div>
                 </form>
             `);
-            document.getElementById('form-tugas').onsubmit = (e) => {
+            document.getElementById('form-tugas').onsubmit = async (e) => {
                 e.preventDefault();
-                state.tugasHarian.push({
+                const tg = {
                     id: 'tg-' + Date.now(),
                     guruId: state.currentUser.id,
                     kelasId,
@@ -1887,35 +2072,55 @@
                     deskripsi: document.getElementById('tg-desc').value.trim(),
                     kodeTP: document.getElementById('tg-tp').value.trim(),
                     tanggal: document.getElementById('tg-tgl').value
-                });
+                };
+                await fsSave('tugasHarian', tg.id, tg);
+                if (!state.tugasHarian.some(t => t.id === tg.id)) state.tugasHarian.push(tg);
                 closeModal();
                 renderGuruNilai(document.getElementById('main-content'));
-                showToast('Kolom tugas harian berhasil dibuat.', 'success');
+                showToast('Kolom tugas harian berhasil disimpan.', 'success');
             };
         }
 
-        function updateNilaiTugas(sid, tugasId, val) {
+        async function updateNilaiTugas(sid, tugasId, val) {
+            const docId = `${sid}_${state.currentUser.id}`;
             let rec = state.nilai.find(n => n.siswaId === sid && n.guruId === state.currentUser.id);
             if (!rec) {
-                rec = { siswaId: sid, guruId: state.currentUser.id, skorTugas: {}, sumatif: null };
+                rec = { id: docId, siswaId: sid, guruId: state.currentUser.id, skorTugas: {}, sumatif: null };
                 state.nilai.push(rec);
             }
+            if (!rec.id) rec.id = docId;
             if (!rec.skorTugas) rec.skorTugas = {};
             rec.skorTugas[tugasId] = val === '' ? '' : Math.max(0, Math.min(100, Number(val)));
+            await fsSave('nilai', rec.id, rec);
             renderGuruNilai(document.getElementById('main-content'));
         }
-        function updateNilaiSumatif(sid, val) {
-            const rec = state.nilai.find(n => n.siswaId === sid && n.guruId === state.currentUser.id);
-            if (rec) {
-                rec.sumatif = val === '' ? null : Math.max(0, Math.min(100, Number(val)));
-                renderGuruNilai(document.getElementById('main-content'));
-                showToast('Nilai sumatif diperbarui.', 'success');
+
+        async function updateNilaiSumatif(sid, val) {
+            const docId = `${sid}_${state.currentUser.id}`;
+            let rec = state.nilai.find(n => n.siswaId === sid && n.guruId === state.currentUser.id);
+            if (!rec) {
+                rec = { id: docId, siswaId: sid, guruId: state.currentUser.id, skorTugas: {}, sumatif: null };
+                state.nilai.push(rec);
             }
+            if (!rec.id) rec.id = docId;
+            rec.sumatif = val === '' ? null : Math.max(0, Math.min(100, Number(val)));
+            await fsSave('nilai', rec.id, rec);
+            renderGuruNilai(document.getElementById('main-content'));
+            showToast('Nilai sumatif disimpan.', 'success');
         }
 
         // ==================== MODUL WALI KELAS ====================
+        function setWaliBulan(val) {
+            state.waliFilterBulan = val;
+            renderWaliKehadiran(document.getElementById('main-content'));
+        }
+        function setWaliTanggal(val) {
+            state.waliFilterTanggal = val;
+            renderWaliKehadiran(document.getElementById('main-content'));
+        }
+
         function renderWaliDashboard(container) {
-            const kelasId = state.currentUser.kelasWali || 'kls-7a';
+            const kelasId = state.currentUser.kelasWali || '';
             const siswaWali = state.siswa.filter(s => s.kelasId === kelasId);
             const belumTugas = getDaftarBelumTugas().filter(x => x.kelasId === kelasId);
 
@@ -1948,28 +2153,38 @@
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-cream border-b-[2.5px] border-ink text-ink text-xs font-extrabold uppercase">
-                                    <th class="px-6 py-3">Siswa</th>
-                                    <th class="px-6 py-3">Mapel</th>
-                                    <th class="px-6 py-3">Tugas Kurang</th>
+                                    <th class="px-6 py-3">Nama Siswa</th>
+                                    <th class="px-6 py-3">Mata Pelajaran</th>
+                                    <th class="px-6 py-3">Tugas Belum Lengkap</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y-2 divide-ink/10 text-sm font-bold">
-                                ${belumTugas.length ? belumTugas.map(i => `
+                                ${belumTugas.length ? belumTugas.map(b => `
                                     <tr class="hover:bg-peachLight/40 transition">
-                                        <td class="px-6 py-3 font-extrabold text-ink">${i.nama}</td>
-                                        <td class="px-6 py-3 text-ink/75">${i.mapel}</td>
-                                        <td class="px-6 py-3"><span class="nb-pill inline-block px-2.5 py-0.5 rounded-full bg-butter text-ink text-xs font-extrabold">${i.tugasKurang.join(', ')}</span></td>
+                                        <td class="px-6 py-3 font-extrabold text-ink">${b.nama}</td>
+                                        <td class="px-6 py-3"><span class="nb-pill inline-block px-2.5 py-0.5 rounded-full bg-sky text-xs font-extrabold">${b.mapel}</span></td>
+                                        <td class="px-6 py-3 text-ink/80">${b.tugasKurang.join(', ')}</td>
                                     </tr>
-                                `).join('') : `<tr><td colspan="3" class="px-6 py-8 text-center text-ink/70 font-extrabold">🎉 Seluruh murid sudah mengumpulkan tugas!</td></tr>`}
+                                `).join('') : `<tr><td colspan="3" class="px-6 py-8 text-center text-ink/55 font-bold">Semua siswa sudah mengumpulkan tugas! 🎉</td></tr>`}
                             </tbody>
                         </table>
                     </div>
                 </div>
             `;
+
+            const monthMap = {};
+            state.absensiHarian.filter(a => a.kelasId === kelasId).forEach(a => {
+                const m = (a.tanggal || '').slice(0, 7);
+                if (!m) return;
+                if (!monthMap[m]) monthMap[m] = { h: 0, total: 0 };
+                monthMap[m].total++;
+                if (a.status === 'H') monthMap[m].h++;
+            });
+            const labels = Object.keys(monthMap).sort();
             renderBarChart(
                 'chart-wali-absen',
-                state.kehadiranBulanan.length ? state.kehadiranBulanan.map(b => b.bulan) : ['Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
-                state.kehadiranBulanan.length ? state.kehadiranBulanan.map(b => b.persen) : [0, 0, 0, 0, 0, 0],
+                labels.length ? labels : ['Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+                labels.length ? labels.map(m => Math.round((monthMap[m].h / monthMap[m].total) * 100)) : [0, 0, 0, 0, 0, 0],
                 'Kehadiran (%)'
             );
         }
@@ -2015,7 +2230,7 @@
                             </thead>
                             <tbody class="divide-y-2 divide-ink/10 text-sm font-bold">
                                 ${siswaWali.length ? siswaWali.map(s => {
-                                    const all = state.absensiHarian.filter(a => a.siswaId === s.id && a.kelasId === kelasId);
+                                    const all = state.absensiHarian.filter(a => a.siswaId === s.id && a.kelasId === kelasId && a.tanggal.startsWith(state.waliFilterBulan));
                                     const H = all.filter(a => a.status === 'H').length;
                                     const I = all.filter(a => a.status === 'I').length;
                                     const S = all.filter(a => a.status === 'S').length;
@@ -2038,34 +2253,102 @@
                                                     </td>
                                                 `;
                                             }).join('')}
-                                            <td class="px-4 py-2.5 text-center text-xs font-extrabold whitespace-nowrap bg-butterLight/40">
-                                                <span class="px-1.5 py-0.5 rounded bg-mint border border-ink">H:${H}</span>
-                                                <span class="px-1.5 py-0.5 rounded bg-butter border border-ink">I:${I}</span>
-                                                <span class="px-1.5 py-0.5 rounded bg-sky border border-ink">S:${S}</span>
-                                                <span class="px-1.5 py-0.5 rounded bg-coral border border-ink">A:${A}</span>
-                                            </td>
+                                            <td class="px-4 py-2.5 text-center bg-butterLight/60 text-xs font-extrabold">${H} / ${I} / ${S} / ${A}</td>
                                         </tr>
                                     `;
-                                }).join('') : `<tr><td colspan="${dates.length + 2}" class="px-6 py-8 text-center text-ink/55 font-bold">Belum ada murid perwalian di kelas ini.</td></tr>`}
+                                }).join('') : `<tr><td colspan="${dates.length + 2}" class="px-6 py-8 text-center text-ink/55 font-bold">Belum ada siswa di kelas perwalian Anda.</td></tr>`}
                             </tbody>
                         </table>
                     </div>
                 </div>
             `;
         }
-        function setWaliBulan(b) { state.waliFilterBulan = b; state.waliFilterTanggal = ''; renderWaliKehadiran(document.getElementById('main-content')); }
-        function setWaliTanggal(t) { state.waliFilterTanggal = t; if (t) state.waliFilterBulan = t.slice(0, 7); renderWaliKehadiran(document.getElementById('main-content')); }
-        function setStatusWali(sid, tgl, st) {
+
+        async function setStatusWali(sid, tgl, st) {
             const kelasId = state.currentUser.kelasWali || '';
             const idx = state.absensiHarian.findIndex(a => a.siswaId === sid && a.tanggal === tgl && a.kelasId === kelasId);
+            const docId = idx > -1 ? state.absensiHarian[idx].id : `ah_${kelasId}_${sid}_${tgl}`;
             if (!st) {
                 if (idx > -1) state.absensiHarian.splice(idx, 1);
-            } else if (idx > -1) {
-                state.absensiHarian[idx].status = st;
+                await fsDelete('absensiHarian', docId);
             } else {
-                state.absensiHarian.push({ id: 'ah-' + Date.now() + Math.random(), tanggal: tgl, kelasId, siswaId: sid, status: st });
+                const rec = { id: docId, tanggal: tgl, kelasId, siswaId: sid, status: st };
+                if (idx > -1) state.absensiHarian[idx] = rec;
+                else state.absensiHarian.push(rec);
+                await fsSave('absensiHarian', docId, rec);
             }
             renderWaliKehadiran(document.getElementById('main-content'));
+        }
+
+        // ==================== NAVIGASI ====================
+        function navigate(menuId) {
+            if (!state.currentUser) return;
+            state.activeMenu = menuId;
+            toggleSidebar(false);
+
+            const role = state.currentUser.role;
+            const list = MENUS[role] || [];
+            const navEl = document.getElementById('sidebar-nav');
+            if (navEl) {
+                navEl.innerHTML = list.map(m => {
+                    const active = m.id === menuId;
+                    return `
+                        <button onclick="window.app.navigate('${m.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-extrabold transition ${active ? 'nb-btn bg-bubble text-ink' : 'text-ink/80 hover:bg-white/70 border-2 border-transparent hover:border-ink/20'}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${m.icon}"></path></svg>
+                            <span class="truncate">${m.label}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            const activeItem = list.find(m => m.id === menuId);
+            const titleEl = document.getElementById('page-title');
+            if (titleEl) titleEl.textContent = activeItem ? activeItem.label : 'Dashboard';
+
+            refreshCurrentView();
+        }
+
+        // Event listener form login Firebase
+        const loginForm = document.getElementById('login-form');
+        if (loginForm) {
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const email = document.getElementById('login-email').value.trim();
+                const password = document.getElementById('login-password').value;
+                const btn = document.getElementById('btn-login-submit');
+                const errEl = document.getElementById('login-error');
+
+                errEl.classList.add('hidden');
+                errEl.textContent = '';
+                btn.disabled = true;
+                btn.textContent = 'Memeriksa akun...';
+
+                try {
+                    if (!window.loginFirebase) {
+                        throw new Error('Firebase belum siap, coba beberapa saat lagi.');
+                    }
+                    const profil = await window.loginFirebase(email, password);
+                    if (!profil) {
+                        errEl.textContent = 'Profil pengguna tidak ditemukan di Firestore (koleksi users).';
+                        errEl.classList.remove('hidden');
+                        return;
+                    }
+                    masukAplikasi({ id: profil.uid || email, ...profil });
+                } catch (err) {
+                    const code = err?.code || '';
+                    if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+                        errEl.textContent = 'Email atau password salah. Silakan periksa kembali.';
+                    } else if (code === 'auth/too-many-requests') {
+                        errEl.textContent = 'Terlalu banyak percobaan login. Tunggu sebentar lalu coba lagi.';
+                    } else {
+                        errEl.textContent = err?.message || 'Gagal masuk ke aplikasi.';
+                    }
+                    errEl.classList.remove('hidden');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'Masuk ke Aplikasi 🚀';
+                }
+            });
         }
 
         // ==================== FITUR EKSPOR PDF & EXCEL ====================
@@ -2184,10 +2467,10 @@
 
         // Ekspos ke global
         window.app = {
-            masukAplikasi, logout, navigate, toggleSidebar, closeModal,
-            openKelasModal, openAkunModal, toggleRoleFields, deleteAkun,
+            masukAplikasi, logout, navigate, toggleSidebar, closeModal, refreshCurrentView,
+            openKelasModal, deleteKelas, openAkunModal, openEditAkunModal, toggleRoleFields, deleteAkun,
             setJadwalFilter, openJadwalModal, updateMapelByGuru, deleteJadwal,
-            setSiswaSearch, setSiswaKelas, openSiswaModal, deleteSiswa,
+            setSiswaSearch, setSiswaKelas, openSiswaModal, openEditSiswaModal, deleteSiswa,
             downloadTemplateSiswa, handleUploadSiswa,
             setGuruKelasFilter, setJpPerMinggu, updateTPJP, openTPModal, deleteTP,
             setGuruAbsenBulan, setGuruAbsenTanggal, setStatusMapel, semuaHadirMapel,
@@ -2195,6 +2478,7 @@
             setWaliBulan, setWaliTanggal, setStatusWali,
             exportAbsenMapel, exportNilaiGuru, exportAbsenWali
         };
+        window.appState = state;
     </script>
 
     <!-- ==================== INTEGRASI FIREBASE (adm-smpmuh) ==================== -->
@@ -2266,6 +2550,78 @@
         // Fungsi Logout pengguna
         window.logoutFirebase = async function () {
             await signOut(auth);
+        };
+
+        // Sinkronisasi real-time Firestore -> state aplikasi
+        const SYNC_COLLECTIONS = [
+            'users',
+            'kelas',
+            'siswa',
+            'jadwal',
+            'tujuanPembelajaran',
+            'absensiMapel',
+            'absensiHarian',
+            'tugasHarian',
+            'nilai'
+        ];
+        let unsubscribers = [];
+        let permissionWarningShown = false;
+
+        window.fs = {
+            async set(colName, id, data) {
+                await setDoc(doc(db, colName, id), data, { merge: true });
+            },
+            async remove(colName, id) {
+                await deleteDoc(doc(db, colName, id));
+            },
+            startSync() {
+                this.stopSync();
+                permissionWarningShown = false;
+                SYNC_COLLECTIONS.forEach((colName) => {
+                    const unsub = onSnapshot(
+                        collection(db, colName),
+                        (snapshot) => {
+                            if (!window.appState) return;
+                            const items = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                            window.appState[colName] = items;
+
+                            // Pastikan filter kelas default mengarah ke kelas yang ada
+                            if (colName === 'kelas') {
+                                if (items.length && !items.some(k => k.id === window.appState.filterJadwalKelas)) {
+                                    window.appState.filterJadwalKelas = '';
+                                }
+                                if (items.length && !items.some(k => k.id === window.appState.guruFilterKelas)) {
+                                    window.appState.guruFilterKelas = items[0].id;
+                                }
+                            }
+
+                            if (window.app && window.app.refreshCurrentView) {
+                                window.app.refreshCurrentView();
+                            }
+                        },
+                        (err) => {
+                            if (err && err.code === 'permission-denied') {
+                                if (!permissionWarningShown) {
+                                    permissionWarningShown = true;
+                                    if (window.app && window.app.showToast) {
+                                        window.app.showToast('Izin Firestore ditolak. Perbarui tab Rules di Firebase Console lalu klik Publish.', 'warning');
+                                    }
+                                }
+                                console.warn(`Izin baca ditolak untuk koleksi "${colName}". Periksa Firestore Rules di Firebase Console.`);
+                            } else {
+                                console.error(`Gagal sinkronisasi koleksi ${colName}:`, err);
+                            }
+                        }
+                    );
+                    unsubscribers.push(unsub);
+                });
+            },
+            stopSync() {
+                unsubscribers.forEach(u => {
+                    try { u(); } catch (_) {}
+                });
+                unsubscribers = [];
+            }
         };
 
         // Ekspos ke global
