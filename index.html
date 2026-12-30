@@ -349,6 +349,7 @@
                 { id: 'dashboard', label: 'Dashboard', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
                 { id: 'tp_promes', label: 'TP & Program Semester', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01' },
                 { id: 'kehadiran_mapel', label: 'Kehadiran Siswa', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
+                { id: 'jurnal', label: 'Jurnal Harian', icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253' },
                 { id: 'nilai', label: 'Nilai Harian & Sumatif', icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' }
             ],
             walikelas: [
@@ -391,6 +392,7 @@
             tujuanPembelajaran: [],
             absensiMapel: [],
             absensiHarian: [],
+            jurnalHarian: [],
             tugasHarian: [],
             nilai: []
         };
@@ -639,6 +641,7 @@
                 if (state.activeMenu === 'dashboard') renderGuruDashboard(main);
                 else if (state.activeMenu === 'tp_promes') renderGuruTPPromes(main);
                 else if (state.activeMenu === 'kehadiran_mapel') renderGuruKehadiran(main);
+                else if (state.activeMenu === 'jurnal') renderGuruJurnal(main);
                 else if (state.activeMenu === 'nilai') renderGuruNilai(main);
             } else if (state.currentUser.role === 'walikelas') {
                 if (state.activeMenu === 'dashboard') renderWaliDashboard(main);
@@ -2136,6 +2139,235 @@
             showToast(`Semua siswa ditandai Hadir pada ${tgl}.`, 'success');
         }
 
+        // ==================== MODUL GURU MAPEL: JURNAL HARIAN ====================
+        function getJurnalCountSiswa(siswaId, guruId, kelasId) {
+            return state.jurnalHarian.filter(j =>
+                j.guruId === guruId &&
+                (!kelasId || j.kelasId === kelasId) &&
+                Array.isArray(j.siswaBermasalah) &&
+                j.siswaBermasalah.includes(siswaId)
+            ).length;
+        }
+
+        function renderGuruJurnal(container) {
+            const kelasId = state.guruFilterKelas || (state.kelas[0]?.id || '');
+            const siswaKelas = state.siswa.filter(s => s.kelasId === kelasId);
+            const jurnalList = state.jurnalHarian
+                .filter(j => j.guruId === state.currentUser.id && (!kelasId || j.kelasId === kelasId))
+                .sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+
+            const rekapSiswa = siswaKelas.map(s => {
+                const entries = jurnalList.filter(j => Array.isArray(j.siswaBermasalah) && j.siswaBermasalah.includes(s.id));
+                return { siswa: s, jumlah: entries.length, dates: entries.map(e => e.tanggal) };
+            }).filter(r => r.jumlah > 0).sort((a, b) => b.jumlah - a.jumlah);
+
+            container.innerHTML = `
+                <div class="nb-card !bg-lilacLight p-5 mb-5 flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-ink uppercase mb-1">Kelas</label>
+                        <select onchange="window.app.setGuruKelasFilter(this.value)" class="nb-input px-3.5 py-2 rounded-xl bg-white text-sm font-bold">
+                            ${state.kelas.length ? state.kelas.map(k => `<option value="${k.id}" ${kelasId === k.id ? 'selected' : ''}>Kelas ${k.namaKelas}</option>`).join('') : `<option value="">-- Belum ada kelas --</option>`}
+                        </select>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button onclick="window.app.openJurnalModal()" class="nb-btn px-4 py-2 rounded-xl bg-bubble hover:bg-[#ff7eb8] text-ink text-xs font-extrabold">+ Tambah Jurnal</button>
+                        <button onclick="window.app.exportJurnalGuru('pdf')" class="nb-btn px-3.5 py-2 rounded-xl bg-coral hover:bg-[#ff758f] text-ink text-xs font-extrabold">PDF</button>
+                        <button onclick="window.app.exportJurnalGuru('excel')" class="nb-btn px-3.5 py-2 rounded-xl bg-mint hover:bg-[#82e29a] text-ink text-xs font-extrabold">Excel</button>
+                    </div>
+                </div>
+
+                <!-- Rekap Catatan Perilaku Siswa -->
+                <div class="nb-card overflow-hidden mb-6">
+                    <div class="px-5 py-4 bg-peachLight border-b-[3px] border-ink flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-ink">⚠️ Rekap Catatan Siswa (Pertimbangan Nilai Akhir)</h3>
+                            <p class="text-xs font-bold text-ink/65">Urutan siswa yang paling sering tercatat bermasalah / berperilaku kurang baik di Kelas ${getNamaKelas(kelasId)}</p>
+                        </div>
+                        <span class="nb-pill px-3 py-1 rounded-full bg-white text-xs font-extrabold">${rekapSiswa.length} siswa tercatat</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-cream border-b-[2.5px] border-ink text-ink text-xs font-extrabold uppercase">
+                                    <th class="px-5 py-3">Nama Siswa</th>
+                                    <th class="px-4 py-3 text-center">Jumlah Catatan</th>
+                                    <th class="px-5 py-3">Tanggal Tercatat</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y-2 divide-ink/10 text-sm font-bold">
+                                ${rekapSiswa.length ? rekapSiswa.map(r => `
+                                    <tr class="hover:bg-peachLight/30 transition">
+                                        <td class="px-5 py-3 font-extrabold text-ink">${r.siswa.nama}</td>
+                                        <td class="px-4 py-3 text-center">
+                                            <span class="nb-pill inline-block px-3 py-0.5 rounded-full text-xs font-extrabold ${r.jumlah >= 3 ? 'bg-coral' : 'bg-butter'}">${r.jumlah}x</span>
+                                        </td>
+                                        <td class="px-5 py-3 text-xs text-ink/75">${r.dates.join(', ')}</td>
+                                    </tr>
+                                `).join('') : `<tr><td colspan="3" class="px-6 py-6 text-center text-ink/55 font-bold">Belum ada siswa yang tercatat bermasalah di kelas ini. Bagus sekali! 🌟</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Riwayat Jurnal Harian -->
+                <div class="nb-card overflow-hidden">
+                    <div class="px-5 py-4 bg-butterLight border-b-[3px] border-ink flex items-center justify-between gap-2">
+                        <h3 class="font-display font-bold text-lg text-ink">📓 Riwayat Jurnal Harian</h3>
+                        <span class="nb-pill px-3 py-1 rounded-full bg-white text-xs font-extrabold">${jurnalList.length} entri</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-skyLight border-b-[2.5px] border-ink text-ink text-xs font-extrabold uppercase">
+                                    <th class="px-5 py-3 min-w-[110px]">Tanggal</th>
+                                    <th class="px-5 py-3 min-w-[200px]">Materi / Kegiatan Mengajar</th>
+                                    <th class="px-5 py-3 min-w-[190px]">Siswa Tercatat</th>
+                                    <th class="px-5 py-3 min-w-[180px]">Catatan Perilaku / Umum</th>
+                                    <th class="px-5 py-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y-2 divide-ink/10 text-sm font-bold">
+                                ${jurnalList.length ? jurnalList.map(j => {
+                                    const taggedNames = (j.siswaBermasalah || []).map(sid => {
+                                        const sw = state.siswa.find(s => s.id === sid);
+                                        return sw ? `<span class="nb-pill inline-block px-2 py-0.5 mr-1 mb-1 rounded-full bg-coralLight text-[11px] font-extrabold">${sw.nama}</span>` : '';
+                                    }).join('');
+                                    return `
+                                    <tr class="hover:bg-butterLight/40 transition align-top">
+                                        <td class="px-5 py-3 font-mono text-xs text-ink/80">${j.tanggal || '-'}</td>
+                                        <td class="px-5 py-3 font-extrabold text-ink">${j.materi || '-'}</td>
+                                        <td class="px-5 py-3">${taggedNames || '<span class="text-xs text-ink/45">Kondusif</span>'}</td>
+                                        <td class="px-5 py-3 text-xs text-ink/75">${j.catatan || '-'}</td>
+                                        <td class="px-5 py-3 text-right">
+                                            <div class="inline-flex items-center justify-end gap-1.5">
+                                                <button onclick="window.app.openJurnalModal('${j.id}')" class="nb-btn text-xs font-extrabold bg-butter hover:bg-[#ffd633] px-3 py-1 rounded-xl">Edit</button>
+                                                <button onclick="window.app.deleteJurnal('${j.id}')" class="nb-btn text-xs font-extrabold bg-coralLight hover:bg-coral px-3 py-1 rounded-xl">Hapus</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                `}).join('') : `<tr><td colspan="5" class="px-6 py-8 text-center text-ink/55 font-bold">Belum ada jurnal harian untuk kelas ini. Klik "+ Tambah Jurnal" untuk mulai mencatat. ✍️</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openJurnalModal(editId = null) {
+            const existing = editId ? state.jurnalHarian.find(j => j.id === editId) : null;
+            const kelasId = existing ? existing.kelasId : (state.guruFilterKelas || (state.kelas[0]?.id || ''));
+            const today = new Date().toISOString().slice(0, 10);
+            const siswaKelas = state.siswa.filter(s => s.kelasId === kelasId);
+            const selectedIds = new Set(existing?.siswaBermasalah || []);
+
+            openModal(existing ? '✏️ Edit Jurnal Harian' : '📓 Tambah Jurnal Harian', `
+                <form id="form-jurnal" class="space-y-3.5">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Tanggal</label>
+                            <input id="jr-tgl" type="date" required value="${existing?.tanggal || today}" class="nb-input w-full px-3 py-2 rounded-xl bg-white text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Kelas</label>
+                            <select id="jr-kelas" required ${existing ? 'disabled' : ''} class="nb-input w-full px-3 py-2 rounded-xl ${existing ? 'bg-slate-200 opacity-75' : 'bg-white'} text-sm font-bold">
+                                ${state.kelas.map(k => `<option value="${k.id}" ${kelasId === k.id ? 'selected' : ''}>Kelas ${k.namaKelas}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Materi / Apa yang Diajarkan</label>
+                        <textarea id="jr-materi" required rows="2" placeholder="Contoh: Menjelaskan bab 2 tentang..." class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">${existing?.materi || ''}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Siswa Bermasalah / Kurang Baik (Opsional)</label>
+                        <div class="max-h-36 overflow-y-auto bg-white border-[2.5px] border-ink rounded-xl p-2.5 space-y-1.5">
+                            ${siswaKelas.length ? siswaKelas.map(s => `
+                                <label class="flex items-center gap-2 text-xs font-bold text-ink cursor-pointer hover:bg-coralLight/50 px-2 py-1 rounded-lg">
+                                    <input type="checkbox" name="jr-siswa" value="${s.id}" ${selectedIds.has(s.id) ? 'checked' : ''} class="w-4 h-4 accent-[#FF8FA3] cursor-pointer">
+                                    <span>${s.nama}</span>
+                                </label>
+                            `).join('') : `<p class="text-xs text-ink/50 font-bold text-center py-2">Belum ada siswa di kelas ini.</p>`}
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-ink uppercase tracking-wide mb-1">Catatan Perilaku / Tambahan</label>
+                        <textarea id="jr-catatan" rows="2" placeholder="Contoh: Tidak memperhatikan saat diskusi, mengganggu teman..." class="nb-input w-full px-3.5 py-2.5 rounded-xl bg-white text-sm font-bold">${existing?.catatan || ''}</textarea>
+                    </div>
+                    <div class="flex justify-end gap-2.5 pt-2">
+                        <button type="button" onclick="window.app.closeModal()" class="nb-btn px-4 py-2 rounded-xl bg-white text-sm font-extrabold">Batal</button>
+                        <button id="btn-simpan-jurnal" type="submit" class="nb-btn px-4 py-2 rounded-xl bg-bubble hover:bg-[#ff7eb8] disabled:opacity-60 text-ink text-sm font-extrabold">${existing ? 'Simpan Perubahan' : 'Simpan Jurnal'}</button>
+                    </div>
+                </form>
+            `);
+
+            document.getElementById('form-jurnal').onsubmit = async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('btn-simpan-jurnal');
+                btn.disabled = true;
+                btn.textContent = 'Menyimpan...';
+                try {
+                    const checked = Array.from(document.querySelectorAll('input[name="jr-siswa"]:checked')).map(el => el.value);
+                    const id = existing ? existing.id : ('jr-' + Date.now());
+                    const dataJurnal = {
+                        id,
+                        guruId: state.currentUser.id || '',
+                        mapel: state.currentUser.mapel || '',
+                        kelasId: document.getElementById('jr-kelas').value || kelasId,
+                        tanggal: document.getElementById('jr-tgl').value,
+                        materi: document.getElementById('jr-materi').value.trim(),
+                        siswaBermasalah: checked,
+                        catatan: document.getElementById('jr-catatan').value.trim(),
+                        tahunAjaran: state.tahunAjaran,
+                        semester: state.semester
+                    };
+                    await fsSave('jurnalHarian', id, dataJurnal);
+                    const idx = state.jurnalHarian.findIndex(j => j.id === id);
+                    if (idx > -1) state.jurnalHarian[idx] = dataJurnal;
+                    else state.jurnalHarian.push(dataJurnal);
+                    closeModal();
+                    renderGuruJurnal(document.getElementById('main-content'));
+                    showToast(existing ? 'Jurnal harian diperbarui.' : 'Jurnal harian berhasil disimpan.', 'success');
+                } catch (err) {
+                    if (err?.code !== 'permission-denied' && err?.code !== 'auth/unauthenticated') {
+                        console.error('Gagal menyimpan jurnal harian:', err);
+                    }
+                } finally {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = existing ? 'Simpan Perubahan' : 'Simpan Jurnal';
+                    }
+                }
+            };
+        }
+
+        function deleteJurnal(id) {
+            confirmDialog('Hapus Jurnal', 'Yakin ingin menghapus catatan jurnal harian ini dari Firestore?', async () => {
+                await fsDelete('jurnalHarian', id);
+                state.jurnalHarian = state.jurnalHarian.filter(j => j.id !== id);
+                renderGuruJurnal(document.getElementById('main-content'));
+                showToast('Jurnal harian berhasil dihapus.', 'info');
+            });
+        }
+
+        function exportJurnalGuru(format) {
+            const kelasId = state.guruFilterKelas || (state.kelas[0]?.id || '');
+            const jurnalList = state.jurnalHarian
+                .filter(j => j.guruId === state.currentUser.id && (!kelasId || j.kelasId === kelasId))
+                .sort((a, b) => String(a.tanggal || '').localeCompare(String(b.tanggal || '')));
+            const headers = ['Tanggal', 'Kelas', 'Materi / Kegiatan', 'Siswa Bermasalah', 'Catatan'];
+            const rows = jurnalList.map(j => {
+                const names = (j.siswaBermasalah || []).map(sid => state.siswa.find(s => s.id === sid)?.nama || '-').join(', ');
+                return [j.tanggal || '-', `Kelas ${getNamaKelas(j.kelasId)}`, j.materi || '-', names || 'Kondusif', j.catatan || '-'];
+            });
+            exportTableData(
+                format,
+                `Jurnal Harian Mengajar - Kelas ${getNamaKelas(kelasId)} (${state.currentUser.mapel || 'Mapel'})`,
+                `jurnal_harian_${getNamaKelas(kelasId)}`,
+                headers,
+                rows
+            );
+        }
+
         // ==================== MODUL GURU MAPEL: NILAI ====================
         function renderGuruNilai(container) {
             const kelasId = state.guruFilterKelas || (state.kelas[0]?.id || '');
@@ -2180,9 +2412,13 @@
                                     const avg = filled.length ? filled.reduce((a, b) => a + Number(b), 0) / filled.length : 0;
                                     const sumatifVal = (rec.sumatif !== null && rec.sumatif !== '') ? Number(rec.sumatif) : 0;
                                     const nilaiAkhir = Math.round(avg * 0.7 + sumatifVal * 0.3);
+                                    const jmlCatatan = getJurnalCountSiswa(s.id, state.currentUser.id, kelasId);
                                     return `
                                         <tr class="group hover:bg-butterLight/40 transition">
-                                            <td class="px-4 py-2.5 font-extrabold text-ink sticky left-0 bg-white group-hover:bg-butterLight z-10 border-r-2 border-ink">${s.nama}</td>
+                                            <td class="px-4 py-2.5 font-extrabold text-ink sticky left-0 bg-white group-hover:bg-butterLight z-10 border-r-2 border-ink">
+                                                <div>${s.nama}</div>
+                                                ${jmlCatatan > 0 ? `<span class="inline-block mt-0.5 px-2 py-0.5 rounded-full border border-ink text-[10px] font-extrabold ${jmlCatatan >= 3 ? 'bg-coral' : 'bg-butter'}">⚠️ ${jmlCatatan} catatan jurnal</span>` : ''}
+                                            </td>
                                             ${tugasKelas.map(t => {
                                                 const v = rec.skorTugas?.[t.id] ?? '';
                                                 return `
@@ -2678,6 +2914,7 @@
             downloadTemplateSiswa, handleUploadSiswa,
             setGuruKelasFilter, setJpPerMinggu, setMingguBulan, updateTPJP, openTPModal, deleteTP,
             setGuruAbsenBulan, setGuruAbsenTanggal, setStatusMapel, semuaHadirMapel,
+            openJurnalModal, deleteJurnal, exportJurnalGuru,
             openTugasModal, updateNilaiTugas, updateNilaiSumatif,
             setWaliBulan, setWaliTanggal, setStatusWali,
             exportAbsenMapel, exportNilaiGuru, exportAbsenWali
@@ -2766,6 +3003,7 @@
             'tujuanPembelajaran',
             'absensiMapel',
             'absensiHarian',
+            'jurnalHarian',
             'tugasHarian',
             'nilai'
         ];
