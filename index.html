@@ -362,6 +362,9 @@
             currentUser: null,
             activeMenu: 'dashboard',
             chartInstance: null,
+            tahunAjaran: '2026/2027',
+            semester: 'Ganjil',
+            semesterId: '2026-Ganjil',
             filterJadwalKelas: '',
             filterJadwalHari: getHariIni(),
             filterSiswaKelas: 'semua',
@@ -370,6 +373,14 @@
             guruFilterAbsenBulan: new Date().toISOString().slice(0, 7),
             guruFilterAbsenTanggal: '',
             jpPerMinggu: 4,
+            promesBulanConfig: [
+                { bulan: 'Juli', minggu: 4 },
+                { bulan: 'Agustus', minggu: 4 },
+                { bulan: 'September', minggu: 4 },
+                { bulan: 'Oktober', minggu: 4 },
+                { bulan: 'November', minggu: 4 },
+                { bulan: 'Desember', minggu: 4 }
+            ],
             waliFilterBulan: new Date().toISOString().slice(0, 7),
             waliFilterTanggal: '',
             kelas: [],
@@ -383,6 +394,98 @@
             tugasHarian: [],
             nilai: []
         };
+
+        // ==================== HELPER STRUKTUR KOLEKSI RAPI ====================
+        function toSlug(str) {
+            return String(str || 'umum')
+                .trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '_')
+                .replace(/^_+|_+$/g, '') || 'umum';
+        }
+
+        function getKodeKelasId(namaKelas) {
+            return String(namaKelas || '')
+                .trim()
+                .toUpperCase()
+                .replace(/\s+/g, '')
+                .replace(/[^A-Z0-9_-]/g, '') || ('KLS_' + Date.now());
+        }
+
+        function getSemesterId() {
+            const tahunAwal = String(state.tahunAjaran || '2026/2027').split('/')[0].trim();
+            return state.semesterId || `${tahunAwal}-${state.semester || 'Ganjil'}`;
+        }
+
+        function getMapelSlug(guruOrMapel) {
+            const raw = typeof guruOrMapel === 'string'
+                ? guruOrMapel
+                : (guruOrMapel?.mapel || 'umum');
+            return toSlug(String(raw).split(',')[0]);
+        }
+
+        async function savePengaturanAktif() {
+            const mingguPerBulan = {};
+            (state.promesBulanConfig || []).forEach(m => {
+                mingguPerBulan[m.bulan] = Number(m.minggu || 0);
+            });
+            await fsSave('pengaturan', 'tahunAktif', {
+                tahunAjaran: state.tahunAjaran,
+                semester: state.semester,
+                semesterId: getSemesterId(),
+                mingguPerBulan
+            });
+        }
+
+        async function saveAbsensiHarianDoc(kelasId, tanggal, siswaId, status) {
+            const bulan = String(tanggal).slice(0, 7);
+            const docId = `${kelasId}_${bulan}`;
+            await fsSave('absensiHarian', docId, {
+                kelasId,
+                bulan,
+                tahunAjaran: state.tahunAjaran,
+                semester: state.semester,
+                data: {
+                    [tanggal]: {
+                        [siswaId]: status || ''
+                    }
+                }
+            });
+        }
+
+        async function saveAbsensiMapelDoc(kelasId, guruId, mapel, tanggal, siswaId, status) {
+            const bulan = String(tanggal).slice(0, 7);
+            const mapelSlug = getMapelSlug(mapel);
+            const docId = `${kelasId}_${mapelSlug}_${bulan}`;
+            await fsSave('absensiMapel', docId, {
+                kelasId,
+                mapel: mapel || '',
+                guruId,
+                bulan,
+                tahunAjaran: state.tahunAjaran,
+                semester: state.semester,
+                data: {
+                    [tanggal]: {
+                        [siswaId]: status || ''
+                    }
+                }
+            });
+        }
+
+        async function saveNilaiDoc(kelasId, guruId, mapel, payload) {
+            const mapelSlug = getMapelSlug(mapel);
+            const semId = getSemesterId();
+            const docId = `${kelasId}_${mapelSlug}_${semId}`;
+            await fsSave('nilai', docId, {
+                kelasId,
+                mapel: mapel || '',
+                guruId,
+                semesterId: semId,
+                tahunAjaran: state.tahunAjaran,
+                semester: state.semester,
+                ...payload
+            });
+        }
 
         // ==================== UTILITAS UI ====================
         function getNamaKelas(id) {
@@ -489,10 +592,23 @@
         async function fsSave(colName, id, data) {
             if (window.fs && window.fs.set) {
                 try {
-                    await window.fs.set(colName, String(id), data);
+                    if (window.firebaseAuth && !window.firebaseAuth.currentUser) {
+                        showToast('Sesi login Firebase tidak aktif. Silakan login ulang.', 'warning');
+                        throw Object.assign(new Error('Sesi login tidak aktif.'), { code: 'auth/unauthenticated' });
+                    }
+                    const cleanData = Object.fromEntries(
+                        Object.entries(data || {}).filter(([, v]) => v !== undefined)
+                    );
+                    await window.fs.set(colName, String(id), cleanData);
                 } catch (err) {
-                    console.error(`Gagal simpan ke ${colName}:`, err);
-                    showToast(`Gagal menyimpan ke Firestore (${colName}).`, 'warning');
+                    const code = err?.code || '';
+                    if (code === 'permission-denied') {
+                        console.warn(`Izin Firestore ditolak untuk koleksi "${colName}". Periksa tab Rules di Firebase Console.`);
+                        showToast(`Izin Firestore ditolak (${colName}). Periksa & Publish Firestore Rules di Firebase Console.`, 'warning');
+                    } else if (code !== 'auth/unauthenticated') {
+                        console.error(`Gagal simpan ke ${colName}:`, err);
+                        showToast(`Gagal menyimpan ke Firestore (${colName}): ${code || err?.message || 'Error'}`, 'warning');
+                    }
                     throw err;
                 }
             }
@@ -744,15 +860,15 @@
             document.getElementById('form-kelas').onsubmit = async (e) => {
                 e.preventDefault();
                 const namaKelas = document.getElementById('kl-nama').value.trim();
-                const id = 'kls-' + Date.now();
-                const dataKelas = { id, namaKelas, waliKelasId: '' };
+                const id = getKodeKelasId(namaKelas);
+                const dataKelas = { id, namaKelas, waliKelasId: '', tahunAjaran: state.tahunAjaran };
                 await fsSave('kelas', id, dataKelas);
                 if (!state.kelas.some(x => x.id === id)) state.kelas.push(dataKelas);
                 if (!state.filterJadwalKelas) state.filterJadwalKelas = id;
                 if (!state.guruFilterKelas) state.guruFilterKelas = id;
                 closeModal();
                 renderAdminDashboard(document.getElementById('main-content'));
-                showToast(`Kelas ${namaKelas} berhasil disimpan ke Firestore.`, 'success');
+                showToast(`Kelas ${namaKelas} berhasil disimpan ke Firestore (${id}).`, 'success');
             };
         }
 
@@ -1200,7 +1316,9 @@
                     hari: document.getElementById('jd-hari').value,
                     jamKe: document.getElementById('jd-jamke').value,
                     jamMulai: document.getElementById('jd-mulai').value,
-                    jamSelesai: document.getElementById('jd-selesai').value
+                    jamSelesai: document.getElementById('jd-selesai').value,
+                    tahunAjaran: state.tahunAjaran,
+                    semester: state.semester
                 };
                 await fsSave('jadwal', jd.id, jd);
                 if (!state.jadwal.some(j => j.id === jd.id)) state.jadwal.push(jd);
@@ -1349,16 +1467,20 @@
 
                 let kelasObj = state.kelas.find(k => k.namaKelas.toLowerCase() === namaKelasInput.toLowerCase());
                 if (!kelasObj) {
-                    kelasObj = { id: 'kls-' + Date.now(), namaKelas: namaKelasInput, waliKelasId: '' };
+                    const kodeKelas = getKodeKelasId(namaKelasInput);
+                    kelasObj = { id: kodeKelas, namaKelas: namaKelasInput, waliKelasId: '', tahunAjaran: state.tahunAjaran };
                     await fsSave('kelas', kelasObj.id, kelasObj);
                     if (!state.kelas.some(k => k.id === kelasObj.id)) state.kelas.push(kelasObj);
                     if (!state.filterJadwalKelas) state.filterJadwalKelas = kelasObj.id;
                     if (!state.guruFilterKelas) state.guruFilterKelas = kelasObj.id;
                 }
 
-                const sw = { id: 'sw-' + Date.now(), nisn, nama, jenisKelamin, kelasId: kelasObj.id };
+                const swId = nisn ? String(nisn).replace(/[^0-9a-zA-Z_-]/g, '') : ('sw-' + Date.now());
+                const sw = { id: swId, nisn, nama, jenisKelamin, kelasId: kelasObj.id, status: 'aktif' };
                 await fsSave('siswa', sw.id, sw);
-                if (!state.siswa.some(s => s.id === sw.id)) state.siswa.push(sw);
+                const existingIdx = state.siswa.findIndex(s => s.id === sw.id);
+                if (existingIdx > -1) state.siswa[existingIdx] = sw;
+                else state.siswa.push(sw);
                 closeModal();
                 renderDataSiswa(document.getElementById('main-content'));
                 showToast(`Siswa ${nama} berhasil disimpan ke Firestore.`, 'success');
@@ -1410,12 +1532,13 @@
 
                 let kelasObj = state.kelas.find(k => k.namaKelas.toLowerCase() === namaKelasInput.toLowerCase());
                 if (!kelasObj) {
-                    kelasObj = { id: 'kls-' + Date.now(), namaKelas: namaKelasInput, waliKelasId: '' };
+                    const kodeKelas = getKodeKelasId(namaKelasInput);
+                    kelasObj = { id: kodeKelas, namaKelas: namaKelasInput, waliKelasId: '', tahunAjaran: state.tahunAjaran };
                     await fsSave('kelas', kelasObj.id, kelasObj);
                     if (!state.kelas.some(k => k.id === kelasObj.id)) state.kelas.push(kelasObj);
                 }
 
-                const updatedData = { nisn, nama, jenisKelamin, kelasId: kelasObj.id };
+                const updatedData = { nisn, nama, jenisKelamin, kelasId: kelasObj.id, status: s.status || 'aktif' };
                 await fsSave('siswa', id, updatedData);
                 Object.assign(s, updatedData);
 
@@ -1489,19 +1612,22 @@
 
                         let kelasObj = state.kelas.find(k => k.namaKelas.toLowerCase() === namaKelasInput.toLowerCase());
                         if (!kelasObj) {
-                            kelasObj = { id: 'kls-' + Date.now() + '-' + idx, namaKelas: namaKelasInput, waliKelasId: '' };
+                            const kodeKelas = getKodeKelasId(namaKelasInput);
+                            kelasObj = { id: kodeKelas, namaKelas: namaKelasInput, waliKelasId: '', tahunAjaran: state.tahunAjaran };
                             state.kelas.push(kelasObj);
                             kelasPromises.push(fsSave('kelas', kelasObj.id, kelasObj));
                             if (!state.filterJadwalKelas) state.filterJadwalKelas = kelasObj.id;
                             if (!state.guruFilterKelas) state.guruFilterKelas = kelasObj.id;
                         }
 
+                        const swId = nisn ? String(nisn).replace(/[^0-9a-zA-Z_-]/g, '') : ('sw-' + Date.now() + '-' + idx);
                         const sw = {
-                            id: 'sw-' + Date.now() + '-' + idx,
+                            id: swId,
                             nisn,
                             nama,
                             jenisKelamin,
-                            kelasId: kelasObj.id
+                            kelasId: kelasObj.id,
+                            status: 'aktif'
                         };
                         state.siswa.push(sw);
                         siswaPromises.push(fsSave('siswa', sw.id, sw));
@@ -1537,7 +1663,7 @@
                 const hari = namaHariMap[dayIdx];
                 const iso = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
                 if (filterTanggal && iso !== filterTanggal) continue;
-                if (allowedHari && !allowedHari.includes(hari)) continue;
+                if (Array.isArray(allowedHari) && !allowedHari.includes(hari)) continue;
                 result.push({ day: d, hari, iso });
             }
             return result;
@@ -1635,7 +1761,8 @@
             const kelasId = state.guruFilterKelas || (state.kelas[0]?.id || '');
             const listTP = state.tujuanPembelajaran.filter(t => t.guruId === state.currentUser.id && (!kelasId || t.kelasId === kelasId));
             const totalJP = listTP.reduce((sum, t) => sum + Number(t.alokasiJP || 0), 0);
-            const totalMinggu = Math.max(1, Math.ceil(totalJP / Math.max(1, state.jpPerMinggu)));
+            const bulanConfig = state.promesBulanConfig || [];
+            const totalMingguBulan = bulanConfig.reduce((sum, m) => sum + Math.max(0, Number(m.minggu || 0)), 0);
 
             let currentWeek = 1;
             let sisaDiMinggu = state.jpPerMinggu;
@@ -1654,7 +1781,7 @@
                 }
                 return { tp, mingguDipakai };
             });
-            const maxMinggu = Math.max(totalMinggu, currentWeek - (sisaDiMinggu === state.jpPerMinggu ? 1 : 0), 4);
+            const maxMinggu = Math.max(totalMingguBulan, 1);
 
             container.innerHTML = `
                 <div class="nb-card !bg-skyLight p-5 mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -1672,6 +1799,22 @@
                         </div>
                     </div>
                     <button onclick="window.app.openTPModal()" class="nb-btn px-4 py-2.5 rounded-xl bg-bubble hover:bg-[#ff7eb8] text-ink text-sm font-extrabold">+ Tambah TP</button>
+                </div>
+
+                <div class="nb-card !bg-butterLight p-5 mb-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h4 class="font-display font-bold text-base text-ink">🗓️ Pengaturan Jumlah Minggu per Bulan</h4>
+                        <span class="nb-pill px-3 py-0.5 rounded-full bg-white text-[11px] font-extrabold">Total: ${totalMingguBulan} Minggu</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                        ${bulanConfig.map((m, idx) => `
+                            <div class="bg-white rounded-2xl border-2 border-ink p-2.5 shadow-[2px_2px_0px_#1E1B2E]">
+                                <label class="block text-[11px] font-extrabold text-ink mb-1">${m.bulan}</label>
+                                <input type="number" min="0" max="6" value="${m.minggu}" onchange="window.app.setMingguBulan(${idx}, this.value)"
+                                    class="nb-select-chip w-full px-2.5 py-1 rounded-xl bg-cream text-sm font-extrabold text-center">
+                            </div>
+                        `).join('')}
+                    </div>
                 </div>
 
                 <div class="nb-card overflow-hidden mb-6">
@@ -1713,10 +1856,18 @@
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-cream border-b-[2.5px] border-ink text-ink text-xs font-extrabold uppercase">
-                                    <th class="px-4 py-3 sticky left-0 bg-cream z-10 min-w-[140px] border-r-2 border-ink">Kode TP</th>
-                                    <th class="px-3 py-3 text-center border-r-2 border-ink">JP</th>
-                                    ${Array.from({ length: maxMinggu }, (_, i) => `<th class="px-2.5 py-3 text-center min-w-[48px] border-r border-ink/15">M${i + 1}</th>`).join('')}
+                                <tr class="bg-butterLight border-b-2 border-ink text-ink text-xs font-extrabold uppercase">
+                                    <th rowspan="2" class="px-4 py-3 sticky left-0 bg-butterLight z-10 min-w-[140px] border-r-2 border-ink">Kode TP</th>
+                                    <th rowspan="2" class="px-3 py-3 text-center border-r-2 border-ink">JP</th>
+                                    ${bulanConfig.filter(m => Number(m.minggu) > 0).map((m, idx) => {
+                                        const hdrBg = ['bg-skyLight', 'bg-mintLight', 'bg-peachLight', 'bg-bubbleLight', 'bg-lilacLight', 'bg-butterLight'][idx % 6];
+                                        return `<th colspan="${m.minggu}" class="px-2 py-2 text-center border-r-2 border-ink ${hdrBg}">${m.bulan}</th>`;
+                                    }).join('')}
+                                </tr>
+                                <tr class="bg-cream border-b-[2.5px] border-ink text-ink text-[11px] font-extrabold uppercase">
+                                    ${bulanConfig.filter(m => Number(m.minggu) > 0).map(m =>
+                                        Array.from({ length: Number(m.minggu) }, (_, i) => `<th class="px-2 py-1.5 text-center min-w-[44px] border-r border-ink/15">M${i + 1}</th>`).join('')
+                                    ).join('')}
                                 </tr>
                             </thead>
                             <tbody class="divide-y-2 divide-ink/10 text-xs font-bold">
@@ -1741,6 +1892,13 @@
 
         function setJpPerMinggu(val) {
             state.jpPerMinggu = Math.max(1, Number(val) || 1);
+            renderGuruTPPromes(document.getElementById('main-content'));
+        }
+
+        function setMingguBulan(idx, val) {
+            if (!state.promesBulanConfig || !state.promesBulanConfig[idx]) return;
+            state.promesBulanConfig[idx].minggu = Math.max(0, Math.min(6, Number(val) || 0));
+            savePengaturanAktif().catch(() => {});
             renderGuruTPPromes(document.getElementById('main-content'));
         }
 
@@ -1785,7 +1943,9 @@
                     mapel: state.currentUser.mapel || '',
                     kodeTP: document.getElementById('tp-kode').value.trim(),
                     deskripsiTP: document.getElementById('tp-desc').value.trim(),
-                    alokasiJP: Number(document.getElementById('tp-jp').value) || 1
+                    alokasiJP: Number(document.getElementById('tp-jp').value) || 1,
+                    tahunAjaran: state.tahunAjaran,
+                    semester: state.semester
                 };
                 await fsSave('tujuanPembelajaran', tp.id, tp);
                 if (!state.tujuanPembelajaran.some(t => t.id === tp.id)) state.tujuanPembelajaran.push(tp);
@@ -1815,10 +1975,13 @@
         }
 
         function renderGuruKehadiran(container) {
+            const prevScroll = document.getElementById('guru-absen-scroll');
+            const savedScrollLeft = prevScroll ? prevScroll.scrollLeft : 0;
+
             const kelasId = state.guruFilterKelas || (state.kelas[0]?.id || '');
             const siswaKelas = state.siswa.filter(s => s.kelasId === kelasId);
             const hariJadwal = [...new Set(state.jadwal.filter(j => j.guruId === state.currentUser.id && j.kelasId === kelasId).map(j => j.hari))];
-            const dates = getTanggalDalamBulan(state.guruFilterAbsenBulan, state.guruFilterAbsenTanggal, hariJadwal.length ? hariJadwal : null);
+            const dates = getTanggalDalamBulan(state.guruFilterAbsenBulan, state.guruFilterAbsenTanggal, hariJadwal);
 
             container.innerHTML = `
                 <div class="nb-card !bg-butterLight p-5 mb-6 flex flex-wrap items-end justify-between gap-3">
@@ -1849,7 +2012,7 @@
                 </div>
 
                 <div class="nb-card overflow-hidden mb-6">
-                    <div class="overflow-x-auto">
+                    <div id="guru-absen-scroll" class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-lilacLight border-b-[2.5px] border-ink text-ink text-xs font-extrabold uppercase">
@@ -1858,7 +2021,9 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y-2 divide-ink/10 text-sm font-bold">
-                                ${siswaKelas.length ? siswaKelas.map(s => `
+                                ${!hariJadwal.length ? `<tr><td colspan="2" class="px-6 py-8 text-center text-ink/60 font-bold">Belum ada jadwal mengajar Anda di kelas ini. Tambahkan jadwal terlebih dahulu pada akun Admin.</td></tr>` :
+                                  !dates.length ? `<tr><td colspan="2" class="px-6 py-8 text-center text-ink/60 font-bold">Tidak ada tanggal yang sesuai jadwal mengajar (${hariJadwal.join(', ')}) pada filter yang dipilih.</td></tr>` :
+                                  siswaKelas.length ? siswaKelas.map(s => `
                                     <tr class="group hover:bg-butterLight/40 transition">
                                         <td class="px-4 py-2.5 font-extrabold text-ink sticky left-0 bg-white group-hover:bg-butterLight z-10 border-r-2 border-ink">${s.nama}</td>
                                         ${dates.map(d => {
@@ -1924,21 +2089,22 @@
                     </div>
                 </div>
             `;
+
+            const newScroll = document.getElementById('guru-absen-scroll');
+            if (newScroll && savedScrollLeft > 0) newScroll.scrollLeft = savedScrollLeft;
         }
 
         async function setStatusMapel(sid, tgl, st) {
             const kelasId = state.guruFilterKelas || (state.kelas[0]?.id || '');
             const idx = state.absensiMapel.findIndex(a => a.siswaId === sid && a.tanggal === tgl && a.kelasId === kelasId && a.guruId === state.currentUser.id);
-            const docId = idx > -1 ? state.absensiMapel[idx].id : `am_${kelasId}_${state.currentUser.id}_${sid}_${tgl}`;
             if (!st) {
                 if (idx > -1) state.absensiMapel.splice(idx, 1);
-                await fsDelete('absensiMapel', docId);
             } else {
-                const rec = { id: docId, tanggal: tgl, kelasId, guruId: state.currentUser.id, siswaId: sid, status: st };
+                const rec = { id: `${kelasId}_${getMapelSlug(state.currentUser)}_${tgl.slice(0,7)}_${sid}_${tgl}`, tanggal: tgl, kelasId, guruId: state.currentUser.id, mapel: state.currentUser.mapel || '', siswaId: sid, status: st };
                 if (idx > -1) state.absensiMapel[idx] = rec;
                 else state.absensiMapel.push(rec);
-                await fsSave('absensiMapel', docId, rec);
             }
+            await saveAbsensiMapelDoc(kelasId, state.currentUser.id, state.currentUser.mapel || '', tgl, sid, st);
             renderGuruKehadiran(document.getElementById('main-content'));
         }
 
@@ -1946,16 +2112,26 @@
             const kelasId = state.guruFilterKelas || (state.kelas[0]?.id || '');
             const tgl = state.guruFilterAbsenTanggal || new Date().toISOString().slice(0, 10);
             const siswaKelas = state.siswa.filter(s => s.kelasId === kelasId);
-            const ops = [];
+            const bulan = tgl.slice(0, 7);
+            const mapelSlug = getMapelSlug(state.currentUser);
+            const docId = `${kelasId}_${mapelSlug}_${bulan}`;
+            const tanggalPatch = {};
             siswaKelas.forEach(s => {
                 const idx = state.absensiMapel.findIndex(a => a.siswaId === s.id && a.tanggal === tgl && a.kelasId === kelasId && a.guruId === state.currentUser.id);
-                const docId = idx > -1 ? state.absensiMapel[idx].id : `am_${kelasId}_${state.currentUser.id}_${s.id}_${tgl}`;
-                const rec = { id: docId, tanggal: tgl, kelasId, guruId: state.currentUser.id, siswaId: s.id, status: 'H' };
+                const rec = { id: `${docId}_${s.id}_${tgl}`, tanggal: tgl, kelasId, guruId: state.currentUser.id, mapel: state.currentUser.mapel || '', siswaId: s.id, status: 'H' };
                 if (idx > -1) state.absensiMapel[idx] = rec;
                 else state.absensiMapel.push(rec);
-                ops.push(fsSave('absensiMapel', docId, rec));
+                tanggalPatch[s.id] = 'H';
             });
-            await Promise.all(ops);
+            await fsSave('absensiMapel', docId, {
+                kelasId,
+                mapel: state.currentUser.mapel || '',
+                guruId: state.currentUser.id,
+                bulan,
+                tahunAjaran: state.tahunAjaran,
+                semester: state.semester,
+                data: { [tgl]: tanggalPatch }
+            });
             renderGuruKehadiran(document.getElementById('main-content'));
             showToast(`Semua siswa ditandai Hadir pada ${tgl}.`, 'success');
         }
@@ -2057,54 +2233,78 @@
                     </div>
                     <div class="flex justify-end gap-2.5 pt-2">
                         <button type="button" onclick="window.app.closeModal()" class="nb-btn px-4 py-2 rounded-xl bg-white text-sm font-extrabold">Batal</button>
-                        <button type="submit" class="nb-btn px-4 py-2 rounded-xl bg-bubble hover:bg-[#ff7eb8] text-ink text-sm font-extrabold">Buat Kolom Nilai</button>
+                        <button id="btn-simpan-tugas" type="submit" class="nb-btn px-4 py-2 rounded-xl bg-bubble hover:bg-[#ff7eb8] disabled:opacity-60 text-ink text-sm font-extrabold">Buat Kolom Nilai</button>
                     </div>
                 </form>
             `);
             document.getElementById('form-tugas').onsubmit = async (e) => {
                 e.preventDefault();
-                const tg = {
-                    id: 'tg-' + Date.now(),
-                    guruId: state.currentUser.id,
-                    kelasId,
-                    mapel: state.currentUser.mapel || '',
-                    nama: document.getElementById('tg-nama').value.trim(),
-                    deskripsi: document.getElementById('tg-desc').value.trim(),
-                    kodeTP: document.getElementById('tg-tp').value.trim(),
-                    tanggal: document.getElementById('tg-tgl').value
-                };
-                await fsSave('tugasHarian', tg.id, tg);
-                if (!state.tugasHarian.some(t => t.id === tg.id)) state.tugasHarian.push(tg);
-                closeModal();
-                renderGuruNilai(document.getElementById('main-content'));
-                showToast('Kolom tugas harian berhasil disimpan.', 'success');
+                if (!kelasId) {
+                    showToast('Pilih kelas terlebih dahulu sebelum menambahkan tugas.', 'warning');
+                    return;
+                }
+                const btn = document.getElementById('btn-simpan-tugas');
+                btn.disabled = true;
+                btn.textContent = 'Menyimpan...';
+                try {
+                    const tg = {
+                        id: 'tg-' + Date.now(),
+                        guruId: state.currentUser.id || '',
+                        kelasId,
+                        mapel: state.currentUser.mapel || '',
+                        nama: document.getElementById('tg-nama').value.trim(),
+                        deskripsi: document.getElementById('tg-desc').value.trim(),
+                        kodeTP: document.getElementById('tg-tp').value.trim(),
+                        tanggal: document.getElementById('tg-tgl').value,
+                        tahunAjaran: state.tahunAjaran,
+                        semester: state.semester
+                    };
+                    await fsSave('tugasHarian', tg.id, tg);
+                    if (!state.tugasHarian.some(t => t.id === tg.id)) state.tugasHarian.push(tg);
+                    closeModal();
+                    renderGuruNilai(document.getElementById('main-content'));
+                    showToast('Kolom tugas harian berhasil disimpan.', 'success');
+                } catch (err) {
+                    if (err?.code !== 'permission-denied' && err?.code !== 'auth/unauthenticated') {
+                        console.error('Gagal menambah tugas harian:', err);
+                    }
+                } finally {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = 'Buat Kolom Nilai';
+                    }
+                }
             };
         }
 
         async function updateNilaiTugas(sid, tugasId, val) {
-            const docId = `${sid}_${state.currentUser.id}`;
+            const kelasId = state.guruFilterKelas || (state.kelas[0]?.id || '');
+            const cleanVal = val === '' ? '' : Math.max(0, Math.min(100, Number(val)));
             let rec = state.nilai.find(n => n.siswaId === sid && n.guruId === state.currentUser.id);
             if (!rec) {
-                rec = { id: docId, siswaId: sid, guruId: state.currentUser.id, skorTugas: {}, sumatif: null };
+                rec = { id: `${sid}_${state.currentUser.id}`, siswaId: sid, guruId: state.currentUser.id, kelasId, skorTugas: {}, sumatif: null };
                 state.nilai.push(rec);
             }
-            if (!rec.id) rec.id = docId;
             if (!rec.skorTugas) rec.skorTugas = {};
-            rec.skorTugas[tugasId] = val === '' ? '' : Math.max(0, Math.min(100, Number(val)));
-            await fsSave('nilai', rec.id, rec);
+            rec.skorTugas[tugasId] = cleanVal;
+            await saveNilaiDoc(kelasId, state.currentUser.id, state.currentUser.mapel || '', {
+                harian: { [tugasId]: { [sid]: cleanVal } }
+            });
             renderGuruNilai(document.getElementById('main-content'));
         }
 
         async function updateNilaiSumatif(sid, val) {
-            const docId = `${sid}_${state.currentUser.id}`;
+            const kelasId = state.guruFilterKelas || (state.kelas[0]?.id || '');
+            const cleanVal = val === '' ? null : Math.max(0, Math.min(100, Number(val)));
             let rec = state.nilai.find(n => n.siswaId === sid && n.guruId === state.currentUser.id);
             if (!rec) {
-                rec = { id: docId, siswaId: sid, guruId: state.currentUser.id, skorTugas: {}, sumatif: null };
+                rec = { id: `${sid}_${state.currentUser.id}`, siswaId: sid, guruId: state.currentUser.id, kelasId, skorTugas: {}, sumatif: null };
                 state.nilai.push(rec);
             }
-            if (!rec.id) rec.id = docId;
-            rec.sumatif = val === '' ? null : Math.max(0, Math.min(100, Number(val)));
-            await fsSave('nilai', rec.id, rec);
+            rec.sumatif = cleanVal;
+            await saveNilaiDoc(kelasId, state.currentUser.id, state.currentUser.mapel || '', {
+                sumatif: { [sid]: cleanVal }
+            });
             renderGuruNilai(document.getElementById('main-content'));
             showToast('Nilai sumatif disimpan.', 'success');
         }
@@ -2190,6 +2390,9 @@
         }
 
         function renderWaliKehadiran(container) {
+            const prevScroll = document.getElementById('wali-absen-scroll');
+            const savedScrollLeft = prevScroll ? prevScroll.scrollLeft : 0;
+
             const kelasId = state.currentUser.kelasWali || '';
             const siswaWali = state.siswa.filter(s => s.kelasId === kelasId);
             const dates = getTanggalDalamBulan(state.waliFilterBulan, state.waliFilterTanggal, null);
@@ -2219,7 +2422,7 @@
                     </div>
                 </div>
                 <div class="nb-card overflow-hidden">
-                    <div class="overflow-x-auto">
+                    <div id="wali-absen-scroll" class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-lilacLight border-b-[2.5px] border-ink text-ink text-xs font-extrabold uppercase">
@@ -2262,21 +2465,22 @@
                     </div>
                 </div>
             `;
+
+            const newScroll = document.getElementById('wali-absen-scroll');
+            if (newScroll && savedScrollLeft > 0) newScroll.scrollLeft = savedScrollLeft;
         }
 
         async function setStatusWali(sid, tgl, st) {
             const kelasId = state.currentUser.kelasWali || '';
             const idx = state.absensiHarian.findIndex(a => a.siswaId === sid && a.tanggal === tgl && a.kelasId === kelasId);
-            const docId = idx > -1 ? state.absensiHarian[idx].id : `ah_${kelasId}_${sid}_${tgl}`;
             if (!st) {
                 if (idx > -1) state.absensiHarian.splice(idx, 1);
-                await fsDelete('absensiHarian', docId);
             } else {
-                const rec = { id: docId, tanggal: tgl, kelasId, siswaId: sid, status: st };
+                const rec = { id: `${kelasId}_${tgl.slice(0,7)}_${sid}_${tgl}`, tanggal: tgl, kelasId, siswaId: sid, status: st };
                 if (idx > -1) state.absensiHarian[idx] = rec;
                 else state.absensiHarian.push(rec);
-                await fsSave('absensiHarian', docId, rec);
             }
+            await saveAbsensiHarianDoc(kelasId, tgl, sid, st);
             renderWaliKehadiran(document.getElementById('main-content'));
         }
 
@@ -2472,7 +2676,7 @@
             setJadwalFilter, openJadwalModal, updateMapelByGuru, deleteJadwal,
             setSiswaSearch, setSiswaKelas, openSiswaModal, openEditSiswaModal, deleteSiswa,
             downloadTemplateSiswa, handleUploadSiswa,
-            setGuruKelasFilter, setJpPerMinggu, updateTPJP, openTPModal, deleteTP,
+            setGuruKelasFilter, setJpPerMinggu, setMingguBulan, updateTPJP, openTPModal, deleteTP,
             setGuruAbsenBulan, setGuruAbsenTanggal, setStatusMapel, semuaHadirMapel,
             openTugasModal, updateNilaiTugas, updateNilaiSumatif,
             setWaliBulan, setWaliTanggal, setStatusWali,
@@ -2554,6 +2758,7 @@
 
         // Sinkronisasi real-time Firestore -> state aplikasi
         const SYNC_COLLECTIONS = [
+            'pengaturan',
             'users',
             'kelas',
             'siswa',
@@ -2583,7 +2788,80 @@
                         (snapshot) => {
                             if (!window.appState) return;
                             const items = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                            window.appState[colName] = items;
+
+                            if (colName === 'pengaturan') {
+                                const aktif = items.find(x => x.id === 'tahunAktif');
+                                if (aktif) {
+                                    if (aktif.tahunAjaran) window.appState.tahunAjaran = aktif.tahunAjaran;
+                                    if (aktif.semester) window.appState.semester = aktif.semester;
+                                    if (aktif.semesterId) window.appState.semesterId = aktif.semesterId;
+                                    if (aktif.mingguPerBulan && typeof aktif.mingguPerBulan === 'object') {
+                                        window.appState.promesBulanConfig.forEach(m => {
+                                            if (aktif.mingguPerBulan[m.bulan] !== undefined) {
+                                                m.minggu = Number(aktif.mingguPerBulan[m.bulan]);
+                                            }
+                                        });
+                                    }
+                                }
+                            } else if (colName === 'absensiHarian') {
+                                const flat = [];
+                                items.forEach(docItem => {
+                                    if (docItem.data && typeof docItem.data === 'object') {
+                                        Object.entries(docItem.data).forEach(([tanggal, perSiswa]) => {
+                                            Object.entries(perSiswa || {}).forEach(([siswaId, status]) => {
+                                                if (status) {
+                                                    flat.push({ id: `${docItem.id}_${siswaId}_${tanggal}`, tanggal, kelasId: docItem.kelasId, siswaId, status });
+                                                }
+                                            });
+                                        });
+                                    } else if (docItem.tanggal && docItem.siswaId) {
+                                        flat.push(docItem);
+                                    }
+                                });
+                                window.appState.absensiHarian = flat;
+                            } else if (colName === 'absensiMapel') {
+                                const flat = [];
+                                items.forEach(docItem => {
+                                    if (docItem.data && typeof docItem.data === 'object') {
+                                        Object.entries(docItem.data).forEach(([tanggal, perSiswa]) => {
+                                            Object.entries(perSiswa || {}).forEach(([siswaId, status]) => {
+                                                if (status) {
+                                                    flat.push({ id: `${docItem.id}_${siswaId}_${tanggal}`, tanggal, kelasId: docItem.kelasId, guruId: docItem.guruId, mapel: docItem.mapel, siswaId, status });
+                                                }
+                                            });
+                                        });
+                                    } else if (docItem.tanggal && docItem.siswaId) {
+                                        flat.push(docItem);
+                                    }
+                                });
+                                window.appState.absensiMapel = flat;
+                            } else if (colName === 'nilai') {
+                                const byKey = {};
+                                items.forEach(docItem => {
+                                    if (docItem.harian || docItem.sumatif) {
+                                        const guruId = docItem.guruId || '';
+                                        const kelasId = docItem.kelasId || '';
+                                        Object.entries(docItem.harian || {}).forEach(([tugasId, perSiswa]) => {
+                                            Object.entries(perSiswa || {}).forEach(([siswaId, val]) => {
+                                                const key = `${siswaId}_${guruId}`;
+                                                if (!byKey[key]) byKey[key] = { id: key, siswaId, guruId, kelasId, skorTugas: {}, sumatif: null };
+                                                byKey[key].skorTugas[tugasId] = val;
+                                            });
+                                        });
+                                        Object.entries(docItem.sumatif || {}).forEach(([siswaId, val]) => {
+                                            const key = `${siswaId}_${guruId}`;
+                                            if (!byKey[key]) byKey[key] = { id: key, siswaId, guruId, kelasId, skorTugas: {}, sumatif: null };
+                                            byKey[key].sumatif = val;
+                                        });
+                                    } else if (docItem.siswaId && docItem.guruId) {
+                                        const key = `${docItem.siswaId}_${docItem.guruId}`;
+                                        byKey[key] = docItem;
+                                    }
+                                });
+                                window.appState.nilai = Object.values(byKey);
+                            } else {
+                                window.appState[colName] = items;
+                            }
 
                             // Pastikan filter kelas default mengarah ke kelas yang ada
                             if (colName === 'kelas') {
