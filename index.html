@@ -2652,6 +2652,7 @@
                             </div>
                         </div>
                         <div class="flex items-end gap-2">
+                            <button onclick="window.app.semuaHadirWali()" class="nb-btn px-3.5 py-2 rounded-xl bg-sky hover:bg-[#70cfef] text-ink text-xs font-extrabold">✓ Semua Hadir</button>
                             <button onclick="window.app.exportAbsenWali('pdf')" class="nb-btn px-3.5 py-2 rounded-xl bg-coral hover:bg-[#ff758f] text-ink text-xs font-extrabold">PDF</button>
                             <button onclick="window.app.exportAbsenWali('excel')" class="nb-btn px-3.5 py-2 rounded-xl bg-mint hover:bg-[#82e29a] text-ink text-xs font-extrabold">Excel</button>
                         </div>
@@ -2718,6 +2719,39 @@
             }
             await saveAbsensiHarianDoc(kelasId, tgl, sid, st);
             renderWaliKehadiran(document.getElementById('main-content'));
+        }
+
+        async function semuaHadirWali() {
+            const kelasId = state.currentUser.kelasWali || '';
+            if (!kelasId) {
+                showToast('Kelas perwalian belum ditentukan.', 'warning');
+                return;
+            }
+            const tgl = state.waliFilterTanggal || new Date().toISOString().slice(0, 10);
+            const siswaWali = state.siswa.filter(s => s.kelasId === kelasId);
+            if (!siswaWali.length) {
+                showToast('Belum ada siswa di kelas perwalian Anda.', 'warning');
+                return;
+            }
+            const bulan = tgl.slice(0, 7);
+            const docId = `${kelasId}_${bulan}`;
+            const tanggalPatch = {};
+            siswaWali.forEach(s => {
+                const idx = state.absensiHarian.findIndex(a => a.siswaId === s.id && a.tanggal === tgl && a.kelasId === kelasId);
+                const rec = { id: `${docId}_${s.id}_${tgl}`, tanggal: tgl, kelasId, siswaId: s.id, status: 'H' };
+                if (idx > -1) state.absensiHarian[idx] = rec;
+                else state.absensiHarian.push(rec);
+                tanggalPatch[s.id] = 'H';
+            });
+            await fsSave('absensiHarian', docId, {
+                kelasId,
+                bulan,
+                tahunAjaran: state.tahunAjaran,
+                semester: state.semester,
+                data: { [tgl]: tanggalPatch }
+            });
+            renderWaliKehadiran(document.getElementById('main-content'));
+            showToast(`Semua siswa ditandai Hadir pada ${tgl}.`, 'success');
         }
 
         // ==================== NAVIGASI ====================
@@ -2916,7 +2950,7 @@
             setGuruAbsenBulan, setGuruAbsenTanggal, setStatusMapel, semuaHadirMapel,
             openJurnalModal, deleteJurnal, exportJurnalGuru,
             openTugasModal, updateNilaiTugas, updateNilaiSumatif,
-            setWaliBulan, setWaliTanggal, setStatusWali,
+            setWaliBulan, setWaliTanggal, setStatusWali, semuaHadirWali,
             exportAbsenMapel, exportNilaiGuru, exportAbsenWali
         };
         window.appState = state;
